@@ -902,6 +902,16 @@ function stats(){
   const next=types.filter(t=>CORE.includes(t.k)&&t.n<2)[0]||types.slice().sort((a,b)=>b.need-a.need||a.n-b.n)[0];
   return{solved,streak,types,next:next.k};
 }
+/* ---------- Minutes: S.time[day][what] = seconds. what is l|lesson, n|type (new puzzle), p|type (one past or mock puzzle), e|paper (exam), s|type (solved before minutes were counted) ----------
+   It runs only while the page is open on a lesson, a running puzzle or a running exam, and stops after 5 minutes without a touch. */
+let touched=Date.now();for(const e of['pointerdown','keydown'])document.addEventListener(e,()=>{touched=Date.now()},true);
+const doing=()=>{const p=S.game,c=S.con;if(c&&c.run&&(S.view==='paper'&&S.pid===c.pid||con()))return'e|'+c.pid;if(S.view==='lesson')return'l|'+S.lv;if(S.view==='play'&&p&&!p.done&&(p.run||p.free))return(p.q!=null?'p|':'n|')+keyOf(puz(p).d);return''};
+const addTime=(d,k,n)=>{const t=S.time[d]=S.time[d]||{};t[k]=(t[k]||0)+n};
+const seedTime=()=>{S.time={};S.log.forEach(e=>{if(e.k&&e.s)addTime(e.d,'s|'+e.k,e.s)});S.ex.forEach(e=>{if(e.t)addTime(e.d,'e|'+e.pid,e.t)})};
+const KIND={l:()=>L('Lessons','Lekcje'),n:()=>L('New puzzles','Nowe zadania'),p:()=>L('Exam puzzles one by one','Pojedyncze zadania z egzaminów'),e:()=>L('Past exams','Dawne egzaminy'),m:()=>L('Mock exams','Egzaminy próbne'),s:()=>L('Puzzles before minutes were counted','Zadania sprzed liczenia minut')};
+const kindOf=k=>k[0]==='e'&&!PAPERS[k.slice(2)].y?'m':k[0],what=k=>{const i=k.slice(2);return k[0]==='l'?lesName(+i):k[0]==='e'?pname(PAPERS[i]):tn(i)};
+const timeIn=(days,by)=>{const o={};days.forEach(d=>Object.entries(S.time[d]||{}).forEach(([k,n])=>{const b=by(k);if(b!=null)o[b]=(o[b]||0)+n}));return o};
+const total=()=>Object.values(S.time).reduce((a,d)=>a+Object.values(d).reduce((x,y)=>x+y,0),0),mins=x=>x>=3600?`${Math.floor(Math.round(x/60)/60)} h ${Math.round(x/60)%60} min`:x&&x<60?L('under 1 min','poniżej 1 min'):`${Math.round(x/60)} min`;
 const stat=(v,t)=>`<div class="st"><b>${v}</b><span>${t}</span></div>`;
 const dayName=d=>new Intl.DateTimeFormat(LANG,{weekday:'narrow'}).format(new Date(d+'T12:00')),dayFull=d=>new Intl.DateTimeFormat(LANG,{day:'numeric',month:'long'}).format(new Date(d+'T12:00'));
 /* ---------- Mock exams ---------- */
@@ -927,11 +937,12 @@ function progress(){
   sheet(L('My progress','Moje postępy'),'',`<div class="sts">${stat(s.solved.length,L(s.solved.length===1?'puzzle solved':'puzzles solved',plural(s.solved.length,'zadanie rozwiązane','zadania rozwiązane','zadań rozwiązanych')))}${stat(s.streak,L(s.streak===1?'day in a row':'days in a row',plural(s.streak,'dzień z rzędu','dni z rzędu','dni z rzędu')))}${stat(`${nl}/${LES.length}`,L('lessons done','lekcji'))}${stat(S.ex.length?best+'%':'–',L('best exam','najlepszy egzamin'))}</div>
   <div class="rule">${pic(s.next)}<p><small>${L('Practise next','Teraz poćwicz')}</small><br>${tn(s.next)}</p>${btn('new:'+s.next,L('Go','Zaczynam'),'go')}</div>
   <h3>${L('Puzzles each day','Zadania każdego dnia')}</h3><div class="days" role="img" aria-label="${D.filter(x=>x[1]).map(([d,n])=>`${dayFull(d)}: ${n}`).join(', ')||L('No puzzles yet','Jeszcze nic')}">${D.map(([d,n])=>`<div data-tip="${dayFull(d)}: ${puzzles(n)}"><em>${n||''}</em><i style="height:${n/mx*100}%"></i><span>${dayName(d)}</span></div>`).join('')}</div>
+  ${(w=>{const l=Object.entries(w).sort((a,b)=>b[1]-a[1]),t=l.reduce((a,x)=>a+x[1],0);return l.length?`<h3>${L('My time in the last 7 days','Mój czas z ostatnich 7 dni')}: ${mins(t)}</h3><ul class="exs">${l.map(([k,n])=>`<li><span>${KIND[k]()}</span><span class="bar"><i style="width:${n/l[0][1]*100}%"></i></span><b>${mins(n)}</b></li>`).join('')}</ul>`:''})(timeIn(range(7).map(i=>day(i)),kindOf))}
   <h3>${L('How I am improving','Jak mi idzie')}</h3>${known.length?`<ul class="imp">${known.map(row).join('')}</ul><p class="note">${L('Speed is the time for one empty square. The first puzzles are compared with the latest ones.','Tempo to czas na jedno puste pole. Porównujemy pierwsze zadania z ostatnimi.')}</p>`:`<p>${L('Solve a few puzzles and your progress will show here.','Rozwiąż kilka zadań, a tutaj pojawią się postępy.')}</p>`}
   ${S.ex.length?`<h3>${L('Exam scores','Wyniki egzaminów')}</h3><ul class="exs">${S.ex.slice(-8).reverse().map(e=>`<li><span>${pname(PAPERS[e.pid])}<small>${dayFull(e.d)}</small></span><span class="bar"><i style="width:${e.s/e.p*100}%"></i></span><b>${e.s} / ${e.p}</b></li>`).join('')}</ul>`:''}
   <div class="acc${S.open==='bk'?' on':''}"><button type="button" data-a="open:bk" aria-expanded="${S.open==='bk'}"><b>${L('For parents: backup','Dla rodziców: kopia')}</b></button>${S.open==='bk'?`<div class="bk"><p>${L('Progress lives in this browser. Copy this code and keep it safe, or paste a code to bring progress back.','Postępy są w tej przeglądarce. Skopiuj ten kod i zachowaj go albo wklej kod, aby przywrócić postępy.')}</p><textarea id="bkt" rows="3" spellcheck="false" aria-label="${L('Progress code','Kod postępów')}">${pack()}</textarea><div class="row">${btn('copy',L('Copy','Kopiuj'),'go')}${btn('restore',L('Bring back from code','Przywróć z kodu'))}</div><p id="bkm" aria-live="polite"></p></div>`:''}</div>${ghBox()}`);
 }
-const KEEP=['dates','days','lang','name','cat','coat','les','rec','papers','best','log','ex','voice','mute'];
+const KEEP=['time','dates','days','lang','name','cat','coat','les','rec','papers','best','log','ex','voice','mute'];
 const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))));
 /* ---------- Sending progress to a private GitHub repository (parents turn this on) ----------
    The key is kept on this device only. It is never part of the progress data, the backup code or the files that are sent. */
@@ -941,10 +952,10 @@ try{gh=JSON.parse(localStorage.getItem(GK))}catch(e){}
 const ghSave=()=>{const t=gh?JSON.stringify(gh):'';try{t?localStorage.setItem(GK,t):localStorage.removeItem(GK)}catch(e){}return store.then(d=>{try{if(d){const o=d.transaction('s','readwrite').objectStore('s');t?o.put(t,'gh'):o.delete('gh')}}catch(e){}})};
 if(SITE&&!gh)store.then(d=>{if(!d)return;const q=d.transaction('s').objectStore('s').get('gh');q.onsuccess=()=>{if(!gh&&q.result){gh=JSON.parse(q.result);ghSave();soon(3000)}}}).catch(()=>{});
 const b64=t=>btoa(unescape(encodeURIComponent(t))),un64=t=>decodeURIComponent(escape(atob(t.replace(/\s/g,''))));
-const SENT=KEEP.filter(k=>!['lang','voice','mute'].includes(k)),sig=()=>{let h=5381;for(const c of JSON.stringify(SENT.map(k=>S[k])))h=(h*33^c.charCodeAt(0))>>>0;return h};
+const SENT=KEEP.filter(k=>!['lang','voice','mute','time'].includes(k)),sig=()=>{let h=5381;for(const c of JSON.stringify(SENT.map(k=>S[k])))h=(h*33^c.charCodeAt(0))>>>0;return h};
 const weight=o=>o?(o.log||[]).length+(o.ex||[]).length+Object.keys(o.rec||{}).length+Object.keys(o.les||{}).length:0;
 const good=o=>o&&typeof o.rec==='object'&&o.rec&&Array.isArray(o.log)&&typeof o.name==='string';
-const fill=o=>{KEEP.forEach(k=>{if(k in o)S[k]=o[k]});setLang(S.lang==='pl'?'pl':'en')};
+const fill=o=>{KEEP.forEach(k=>{if(k in o)S[k]=o[k]});if(!o.time)seedTime();setLang(S.lang==='pl'?'pl':'en')};
 async function api(path,body){
   const r=await fetch(`https://api.github.com/repos/${gh.repo}${path}`,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+gh.key,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
   if(r.status===404&&path.startsWith('/contents/')&&!body)return null;
@@ -952,8 +963,8 @@ async function api(path,body){
 }
 const putFile=(f,t,old,m)=>api('/contents/'+f,{message:m,content:b64(t),...(old?{sha:old.sha}:{})});
 // force: this device's progress replaces what is stored. Otherwise nothing better is ever overwritten.
-async function send(force){
-  if(!SITE||!gh||ghBusy||!ready)return;if(!force&&gh.sig===sig())return ghShow(ghState==='choose'?'choose':'ok');
+async function send(force,rest){
+  if(!SITE||!gh||ghBusy||!ready)return;if(!force&&gh.sig===sig()&&Math.abs(total()-(gh.tt||0))<(rest?60:600))return ghShow(ghState==='choose'?'choose':'ok');
   if(!navigator.onLine)return ghShow('off');
   ghBusy=true;ghShow('busy');
   try{
@@ -961,14 +972,14 @@ async function send(force){
     const old=await api('/contents/progress.json');let was=null;if(old)try{was=JSON.parse(un64(old.content))}catch(e){}
     const wd=was&&good(was.data)?was.data:null;
     if(wd&&!force&&weight(wd)&&(was.dev!==gh.dev||weight(wd)>weight(S))){gh.old=wd;return ghShow('choose')}
-    const s=sig(),n=S.log.filter(e=>e.k).length,msg=`${n} ${n===1?'puzzle':'puzzles'} solved`;
+    const s=sig(),tt=total(),td=Object.values(S.time[day()]||{}).reduce((a,b)=>a+b,0),n=S.log.filter(e=>e.k).length,msg=`${n} ${n===1?'puzzle':'puzzles'} solved, ${mins(td)} today`;
     await putFile('progress.json',JSON.stringify({app:'sara-sudoku',dev:gh.dev,at:new Date().toISOString(),data:Object.fromEntries(KEEP.map(k=>[k,S[k]]))}),old,msg);
     await putFile('README.md',report(),await api('/contents/README.md'),msg);
-    delete gh.old;gh.sig=s;gh.sent=Date.now();ghSave();ghShow('ok');
+    delete gh.old;gh.sig=s;gh.tt=tt;gh.sent=Date.now();ghSave();ghShow('ok');
   }catch(e){ghShow(e===401?'key':e==='public'?'public':e===403||e===404?'deny':e===409||e===422?'retry':typeof e==='number'?'busy2':'off')}
   finally{ghBusy=false}
 }
-const soon=(t=2000)=>{clearTimeout(ghTimer);ghTimer=setTimeout(()=>send(),t)};
+const soon=(t=2000,rest)=>{clearTimeout(ghTimer);ghTimer=setTimeout(()=>send(false,rest),t)};
 const ghText=()=>({ok:gh&&gh.sent?L('Last sent: ','Ostatnio wysłano: ')+new Intl.DateTimeFormat(LANG,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(gh.sent)):'',busy:L('Sending…','Wysyłam…'),off:L('No internet right now. It will be sent later by itself.','Brak internetu. Postępy wyślą się później same.'),key:L('GitHub did not accept the key. It may be incomplete or out of date.','GitHub nie przyjął klucza. Może być niepełny albo nieaktualny.'),deny:L('The key cannot open this repository. Check its name, and that the key has Contents: Read and write.','Klucz nie otwiera tego repozytorium. Sprawdź nazwę oraz uprawnienie Contents: Read and write.'),public:L('This repository is public, so nothing was sent. Make it private first.','To repozytorium jest publiczne, więc nic nie wysłano. Najpierw ustaw je jako prywatne.'),retry:L('Trying again soon.','Zaraz spróbuję jeszcze raz.'),busy2:L('GitHub has a problem right now. It will be sent later by itself.','GitHub ma teraz problem. Postępy wyślą się później same.')}[ghState||'ok']||'');
 function ghShow(k){const ch=k==='choose'||ghState==='choose';ghState=k;const m=document.getElementById('ghm');if(ch&&k!=='busy'&&m)return draw();if(m)m.textContent=ghText()}
 const ghBox=()=>!SITE?'':`<div class="acc${S.open==='gh'?' on':''}"><button type="button" data-a="open:gh" aria-expanded="${S.open==='gh'}"><b>${L('For parents: follow progress on GitHub','Dla rodziców: postępy na GitHubie')}</b></button>${S.open!=='gh'?'':!gh?`<div class="bk"><p>${L('After each puzzle, progress is sent to your private GitHub repository. The key stays on this device.','Po każdym zadaniu postępy trafiają do prywatnego repozytorium na GitHubie. Klucz zostaje na tym urządzeniu.')}</p><label>${L('Private repository','Prywatne repozytorium')}<input id="ghr" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${REPO}"></label><label>${L('Key (starts with github_pat_)','Klucz (zaczyna się od github_pat_)')}<input id="ghk" type="password" autocomplete="off" spellcheck="false"></label><div class="row">${btn('ghon',L('Connect','Połącz'),'go')}</div><p id="ghm" aria-live="polite"></p></div>`
@@ -992,14 +1003,14 @@ const GHACT={
 function report(){
   const was=LANG;LANG='en';
   try{
-    const s=stats(),now=new Date(),tm=x=>x>=3600?`${Math.floor(x/3600)} h ${Math.round(x%3600/60)} min`:`${Math.round(x/60)} min`,t1=x=>x.toFixed(1),pct=x=>Math.round(x*100)+'%';
-    const sec=l=>l.reduce((a,e)=>a+(e.s||0),0),ext=l=>l.reduce((a,e)=>a+(e.t||0),0);
-    const days=[...new Set([...S.log,...S.ex].map(e=>e.d))].sort(),paper=y=>PAPERS.map((p,i)=>i).filter(i=>!!PAPERS[i].y===y),sat=y=>paper(y).filter(i=>S.papers[i]).length;
+    const s=stats(),now=new Date(),t1=x=>x.toFixed(1),pct=x=>Math.round(x*100)+'%';
+    const sum=o=>Object.values(o).reduce((a,b)=>a+b,0),wk=range(7).map(i=>day(i)),all=Object.keys(S.time),kw=timeIn(wk,kindOf),ka=timeIn(all,kindOf),ty=timeIn(all,k=>'nps'.includes(k[0])?k.slice(2):null),cell=x=>x?mins(x):'–';
+    const days=[...new Set([...S.log.map(e=>e.d),...S.ex.map(e=>e.d),...all.filter(d=>sum(S.time[d])>=60)])].sort(),paper=y=>PAPERS.map((p,i)=>i).filter(i=>!!PAPERS[i].y===y),sat=y=>paper(y).filter(i=>S.papers[i]).length;
     const date=d=>new Intl.DateTimeFormat('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date(d+'T12:00'));
     const rows=s.types.filter(t=>t.n).map(t=>{const l=s.solved.filter(e=>e.k===t.k&&!e.c),q=l.slice(-5),f=q.filter(e=>e.s!=null);
       return{t,mis:q.length?avg(q.map(e=>e.m)):null,hlp:q.length?avg(q.map(e=>e.h)):null,pace:f.length?avg(f.map(e=>e.s/e.e)):null}});
     const hard=rows.filter(r=>r.mis!=null&&r.mis+r.hlp>=2).sort((a,b)=>b.mis+b.hlp-a.mis-a.hlp).slice(0,3),slow=rows.filter(r=>r.t.up!=null&&r.t.up<=-5),none=CORE.filter(k=>!rows.some(r=>r.t.k===k));
-    const last=range(14).map(i=>day(i)).map(d=>({d,l:s.solved.filter(e=>e.d===d),x:S.ex.filter(e=>e.d===d)})).filter(r=>r.l.length||r.x.length);
+    const last=range(14).map(i=>day(i)).map(d=>({d,l:s.solved.filter(e=>e.d===d),x:S.ex.filter(e=>e.d===d)})).filter(r=>r.l.length||r.x.length||S.time[r.d]);
     const trend=t=>t.up==null?'needs 4 timed puzzles':Math.abs(t.up)<5?'same':t.up>0?`${t.up}% faster`:`${-t.up}% slower`;
     const [d1,d2]=when(),left=d=>{const n=away(d);return n>0?`in ${n} ${n===1?'day':'days'}`:n===0?'today':'done'};
     return`# Sara’s sudoku progress
@@ -1009,8 +1020,7 @@ Last update from the iPad: **${new Intl.DateTimeFormat('en',{weekday:'long',day:
 | | |
 |---|---|
 | Puzzles solved | **${s.solved.length}** |
-| Time on puzzles | **${tm(sec(S.log))}** |
-| Time in exams | **${tm(ext(S.ex))}** |
+| Time playing | **${mins(sum(kw))}** in the last 7 days, **${mins(total())}** in all |
 | Days played | **${days.length}**, ${s.streak} in a row now |
 | Lessons done | **${Object.keys(S.les).length} of ${LES.length}** |
 | Past exam rounds done | **${sat(true)} of ${paper(true).length}** |
@@ -1022,13 +1032,28 @@ Last update from the iPad: **${new Intl.DateTimeFormat('en',{weekday:'long',day:
 
 - **Next:** ${tn(s.next)}
 ${hard.length?`- **Most mistakes and help lately:** ${hard.map(r=>tn(r.t.k)).join(', ')}\n`:''}${slow.length?`- **Getting slower:** ${slow.map(r=>tn(r.t.k)).join(', ')}\n`:''}${none.length?`- **Main types not tried yet:** ${none.map(tn).join(', ')}\n`:''}
+## Where the time goes
+
+${Object.keys(ka).length?`| What | Last 7 days | All time |
+|---|--:|--:|
+${Object.entries(ka).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`| ${KIND[k]()} | ${cell(kw[k])} | ${cell(n)} |`).join('\n')}
+| **Total** | **${mins(sum(kw))}** | **${mins(total())}** |
+
+### Last 7 days, in detail
+
+${Object.keys(kw).length?`| Day | What | Time |
+|---|---|--:|
+${wk.filter(d=>S.time[d]).map(d=>Object.entries(S.time[d]).sort((a,b)=>b[1]-a[1]).map(([k,n],i)=>`| ${i?'':date(d)} | ${kindOf(k)==='s'?'Puzzle':KIND[kindOf(k)]()}: ${what(k)} | ${mins(n)} |`).join('\n')).join('\n')}`:'No play in the last 7 days.'}
+
+Time counts only while a lesson, puzzle or exam is open and running. It stops when the game is paused or closed, and after 5 minutes without a touch.`:'No time counted yet.'}
+
 ## Puzzle types
 
-${rows.length?`Mistakes, help and speed are averages from the last 5 puzzles solved outside exams. Speed is the time for one empty square. The change compares her first puzzles with her latest.
+${rows.length?`Mistakes, help and speed are averages from the last 5 puzzles solved outside exams. Time leaves out exams. Speed is the time for one empty square. The change compares her first puzzles with her latest.
 
-| Type | Solved | Mistakes | Help used | Seconds per square | Speed change |
-|---|--:|--:|--:|--:|---|
-${rows.map(r=>`| ${tn(r.t.k)} | ${r.t.n} | ${r.mis==null?'–':t1(r.mis)} | ${r.hlp==null?'–':t1(r.hlp)} | ${r.pace==null?'–':t1(r.pace)} | ${trend(r.t)} |`).join('\n')}`:'No puzzles solved yet.'}
+| Type | Solved | Time | Mistakes | Help used | Seconds per square | Speed change |
+|---|--:|--:|--:|--:|--:|---|
+${rows.map(r=>`| ${tn(r.t.k)} | ${r.t.n} | ${cell(ty[r.t.k])} | ${r.mis==null?'–':t1(r.mis)} | ${r.hlp==null?'–':t1(r.hlp)} | ${r.pace==null?'–':t1(r.pace)} | ${trend(r.t)} |`).join('\n')}`:'No puzzles solved yet.'}
 
 ## Exams
 
@@ -1038,15 +1063,15 @@ ${S.ex.slice(-20).reverse().map(e=>`| ${date(e.d)} | ${pname(PAPERS[e.pid])} | $
 ${S.days.length?`\n### Championship days\n\n| Day | Year of papers | Points | Score |\n|---|---|--:|--:|\n${S.days.slice(-10).reverse().map(e=>`| ${date(e.d)} | ${e.y} | ${e.s} of ${e.p} | ${pct(e.s/e.p)} |`).join('\n')}\n`:''}
 ## Last 14 days
 
-${last.length?`| Day | Puzzles | Time on puzzles | Exams |
+${last.length?`| Day | Puzzles solved | Exams | Time |
 |---|--:|--:|--:|
-${last.map(r=>`| ${date(r.d)} | ${r.l.length} | ${tm(sec(r.l))} | ${r.x.length} |`).join('\n')}`:'Nothing in the last 14 days.'}
+${last.map(r=>`| ${date(r.d)} | ${r.l.length} | ${r.x.length} | ${cell(sum(S.time[r.d]||{}))} |`).join('\n')}`:'Nothing in the last 14 days.'}
 
 ---
 The game writes this page by itself. \`progress.json\` is the backup, so please do not edit it. Older versions are under **Commits**.
 `}finally{LANG=was}
 }
-if(SITE){setInterval(()=>{if(gh&&!document.hidden&&ghState!=='choose'&&!['key','deny','public'].includes(ghState))send()},60000);addEventListener('online',()=>soon(1500))}
+if(SITE){setInterval(()=>{if(gh&&!document.hidden&&ghState!=='choose'&&!['key','deny','public'].includes(ghState))send()},60000);addEventListener('online',()=>soon(1500,true))}
 /* ---------- Lessons and help pages ---------- */
 const LC={},les=i=>LC[LANG+i]=LC[LANG+i]||LES[i].make();
 function lesson(){
@@ -1229,7 +1254,7 @@ document.addEventListener('keydown',e=>{
 });
 /* ---------- Clocks: they run only while on screen, and pause by themselves when the page is hidden ---------- */
 setInterval(()=>{
-  if(document.hidden)return;const c=S.con,p=S.game,k=document.getElementById('ck');
+  if(document.hidden)return;const c=S.con,p=S.game,k=document.getElementById('ck'),w=doing();if(w&&Date.now()-touched<3e5){addTime(day(),w,1);if(w[0]==='l'&&S.time[day()][w]%5===0)save()}
   if(c&&c.run&&(S.view==='paper'&&S.pid===c.pid||con())){c.t++;if(k)k.textContent=clock(lim(c));if(c.lim&&c.t>=c.lim*60)return handin(true);if(c.t%5===0)save()}
   else if(S.view==='play'&&p&&p.run&&!p.free&&!p.done){p.t++;if(k)k.textContent=clock(p.t);if(p.t%5===0)save()}
 },1000);
@@ -1243,12 +1268,12 @@ function boot(d){
   if(o&&o.papers)S={...S,...o};
   setLang(S.lang||(/^pl/i.test(navigator.language)?'pl':'en'));ui=clean();
   const p=S.game;if(p&&!p.from)p.from=p.q!=null?'exams':'new';
-  if(p&&!p.free&&!p.done)p.run=false;if(!VIEWS[S.view])S.view='home';if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.ex))S.ex=[];if(S.con)S.con.run=false;
+  if(p&&!p.free&&!p.done)p.run=false;if(!VIEWS[S.view])S.view='home';if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.ex))S.ex=[];if(!S.time||typeof S.time!=='object')seedTime();if(S.con)S.con.run=false;
   S.name='Sara';if(!COATS[S.coat])S.coat='ginger';warm();if(!Array.isArray(S.days))S.days=[];if(!d||!d.papers)S.view='home';
   if(S.view==='play'&&(!p||p.done))S.view='home';
   if(S.view==='cplay')S.view='paper';
   ui.msg=L('Welcome back! Scan again.','Witaj znowu! Skanuj jeszcze raz.');const had=o&&o.at||0;draw();
-  if(!ready)second().then(x=>{ready=true;if(x&&x.papers&&(x.at||0)>had){x.view='home';boot(x)}else save();soon(3000)});
+  if(!ready)second().then(x=>{ready=true;if(x&&x.papers&&(x.at||0)>had){x.view='home';boot(x)}else save();soon(3000,true)});
 }
 // Browsers allow sound only after a tap, so the first tap wakes the player up and fetches the voice
 document.addEventListener('pointerup',()=>{loadVoice();if(!au.src){au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';au.play().catch(()=>{})}},{once:true});
@@ -1257,7 +1282,13 @@ document.addEventListener('pointerup',()=>{try{navigator.storage?.persist?.().ca
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();save()}});
 
 boot();
-if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol)){
+  // New versions install by themselves. The page reloads only on the home screen, never in the middle of a puzzle, lesson or exam.
+  const had=!!navigator.serviceWorker.controller;let fresh_=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{fresh_=had});
+  setInterval(()=>{if(fresh_&&S.view==='home'&&W.hidden&&!ghBusy){fresh_=false;save();location.reload()}},1000);
+  navigator.serviceWorker.register('sw.js').then(r=>{const look=()=>r.update().catch(()=>{});setInterval(look,36e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}).catch(()=>{});
+}
 }
 </script>
 </body></html>

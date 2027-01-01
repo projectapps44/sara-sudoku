@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sara’s Sudoku</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffdbe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sara Sudoku">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffdbe4,#35182b);--ink:light-dark(#3b1830,#ffeaf1);--paper:light-dark(#fff,#4d2740);--soft:light-dark(#fff0f4,#623450);--line:light-dark(#efc6d3,#7d4a68);--hero:light-dark(#c2185b,#ff7fab);--on:light-dark(#fff,#35182b);--sun:#ffd166;--mark:light-dark(#fff0b8,#6d5418);--mine:light-dark(#b3134f,#ffa9c6);--red:light-dark(#c62828,#ff9d8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,button,input{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:500}
+h1,h2,h3,p{margin:0}img{max-width:100%}
+button{font-size:18px;color:var(--ink);background:var(--paper);border:0;border-radius:999px;min-height:48px;padding:8px 20px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+button:active{transform:scale(.96)}
+button.go{background:var(--hero);color:var(--on)}
+button.q{background:var(--soft)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#v{min-height:100%;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#v.fix{height:100%;display:flex;flex-direction:column}
+.cat{position:relative;display:block;aspect-ratio:1/1}
+.cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cat .bl{opacity:0;animation:blink 5s infinite}
+.cat.br{animation:breathe 4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes blink{0%,95.900%,99%,100%{opacity:0}96%,98.900%{opacity:1}}
+@keyframes breathe{50%{transform:scale(1.012,1.022)}}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:12px;padding-top:12px}
+.hero h1{font-size:clamp(40px,6.6vw,70px);line-height:1.02;overflow-wrap:anywhere}
+.hero p{font-size:19px;margin:12px 0 20px;max-width:24em}
+.hero .cat{width:min(100%,430px);justify-self:center;margin-bottom:-26px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sheet{background:var(--paper);border-radius:36px 36px 0 0;padding:22px 0 44px;position:relative}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--soft);border-radius:999px;padding:6px;margin-bottom:26px}
+.tabs button{background:none;padding:8px 4px}.tabs button[aria-pressed=true]{background:var(--hero);color:var(--on)}
+.sheet.flat{border-radius:36px;margin:0 16px 24px;padding:26px 0}.sheet h3{font-size:20px;margin:22px 0 10px}.sheet h3 small{font:600 15px Nunito,sans-serif}.sheet h2{font-size:27px;margin-bottom:4px}.sheet .sub{margin-bottom:18px}
+.pick{margin-bottom:16px}.pick>span{width:64px}.pick button{background:var(--soft)}.pick button[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#35182b)}
+.types button{background:var(--soft);min-height:44px;padding:6px 16px;font-size:16px}.types button[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#35182b)}
+.rule{background:var(--soft);border-radius:24px;padding:14px 20px;margin:16px 0;display:flex;gap:16px;align-items:center;justify-content:space-between}.rule button{flex:none;background:var(--paper)}.rule button.go{background:var(--hero)}.rule.col{flex-direction:column;align-items:stretch}.rule .pick{margin:0}.rule .pick button[aria-pressed=true]{background:var(--ink)}
+.rule.res{flex-direction:row;justify-content:flex-start;margin-top:0}.res .cat{width:150px;flex:none}.res p{margin:6px 0 12px}
+.pz{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.pz button{background:var(--soft);border-radius:20px;min-height:94px;padding:12px 16px;text-align:left;display:grid;align-content:center;font:600 15px/1.3 Nunito,sans-serif}.pz b{font:500 21px/1.2 Fredoka,sans-serif}.pz .ok{background:var(--mark)}.pz .no{background:light-dark(#ffd6d0,#80322b)}
+.yrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.yrs button{width:100%;background:var(--soft);border-radius:20px;text-align:left;padding:10px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:1.25}.yrs small,.asks small{display:block;font:600 14.500px/1.3 Nunito,sans-serif}.yrs b{color:var(--hero);font-weight:500}
+.asks .ok{background:var(--mark)}
+.asks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.asks button{background:var(--soft);border-radius:20px;text-align:left;min-height:64px;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;line-height:1.25}
+.asks button::after{content:"";width:10px;height:10px;border:solid var(--hero);border-width:3px 3px 0 0;transform:rotate(45deg);flex:none}
+.tip{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center;background:var(--soft);border-radius:28px;padding:18px 24px}
+.tip p{font:500 23px/1.3 Fredoka,sans-serif;margin-bottom:14px;min-height:60px}
+.note{font-size:15px;margin-top:20px}
+@media(max-width:700px){.asks{grid-template-columns:minmax(0,1fr)}.yrs{grid-template-columns:minmax(0,1fr)}.tip{grid-template-columns:90px minmax(0,1fr);padding:14px}.tip p{font-size:19px}}
+@media(max-width:560px){.wrap{padding:0 16px}.hero{grid-template-columns:minmax(0,1fr)}.hero .cat{width:270px}.pick>span{width:100%}.tabs button{font-size:14px;padding:8px 0}.rule{flex-direction:column;align-items:stretch}.rule.res{flex-direction:column;align-items:center;text-align:center}.res .row{justify-content:center}.sheet.flat{margin:0 8px 16px}}
+.name{min-height:100%;display:grid;place-items:center;padding:20px;text-align:center}
+.name form{display:grid;gap:14px;width:min(420px,100%);justify-items:center}
+.name .cat{width:min(300px,38vh)}.name h1{font-size:36px;line-height:1.1}
+.name label{width:100%;text-align:left;display:grid;gap:4px}
+input{font-size:22px;color:var(--ink);background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:11px 18px;width:100%}
+input:focus{outline:0;border-color:var(--hero)}
+.name form>button{width:100%;min-height:56px;font-size:21px}
+/* game table */
+.top{display:flex;align-items:center;gap:8px;padding:12px 16px}
+.top h2{flex:1;font-size:22px;line-height:1.1}
+.top button{padding:8px 16px}.top .ic{width:48px;padding:0;display:grid;place-items:center;flex:none}.ic svg{width:24px;height:24px}
+.clk{font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px;font-size:20px}.clk svg{width:18px;height:18px}
+.table{flex:1;min-height:0;display:grid;gap:14px;padding:0 16px 16px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);max-width:1240px;width:100%;margin:auto}
+.say{display:flex;gap:6px;align-items:center}
+.say .cat{width:112px;flex:none;margin:-8px 0}
+.say p{flex:1;background:var(--paper);border-radius:24px;padding:12px 18px;min-height:84px;display:flex;align-items:center;font-size:18px;line-height:1.3}
+.stage{container-type:size;display:grid;place-items:center;min-height:200px}
+.stage>*{grid-area:1/1}
+.bw{position:relative;width:min(100cqw,calc(100cqh*var(--w)/var(--h)));aspect-ratio:var(--w)/var(--h);container-type:inline-size}
+.board{position:absolute;inset:0;display:grid}
+.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:light-dark(#fff,#4d2740);stroke:var(--ink);stroke-width:.04}
+.ov .dg{fill:none;stroke:var(--hero);stroke-width:.045;stroke-dasharray:.01 .16;stroke-linecap:round;opacity:.75}.ov .pl{fill:none;stroke:var(--hero);stroke-width:.2;stroke-linecap:round;stroke-linejoin:round;opacity:.28}
+.c{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:500 calc(56cqw/var(--w))/1 Fredoka,system-ui,sans-serif;border:0 solid var(--line);border-width:0 1px 1px 0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.c.R{border-right:3px solid var(--ink)}.c.B{border-bottom:3px solid var(--ink)}.c.L{border-left:3px solid var(--ink)}.c.T{border-top:3px solid var(--ink)}.c:active{transform:none}
+.c.gr{background:light-dark(#e9dfe6,#6f5768)}
+.c.me{color:var(--mine)}.c.peer{background:var(--soft)}.c.same{background:light-dark(#ffc4d6,#8f3f66)}
+.c.hi{background:var(--mark);animation:glow .45s backwards}
+.c.hot{background:light-dark(#ffd6d0,#80322b);box-shadow:inset 0 0 0 4px var(--red);animation:shake .4s backwards}
+.c.hot b{color:var(--red)}.c.x::after{content:"";position:absolute;inset:28%;background:linear-gradient(45deg,transparent 45%,var(--red) 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,var(--red) 45% 55%,transparent 55%);animation:pop .35s backwards;animation-delay:inherit}
+.c.sel{background:var(--sun);color:#3b1830}
+.c.pop b{animation:pop .5s backwards;animation-delay:.25s}
+.c b{font-weight:500}.c .ghost{opacity:.5}
+.c:focus-visible{outline:4px solid var(--hero);outline-offset:-5px}
+.ns{position:absolute;inset:5%;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;font-size:max(9px,calc(21cqw/var(--w)))}.ns i{font-style:normal}
+.cover{width:min(100cqw,100cqh);aspect-ratio:1;border-radius:20px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;z-index:1}
+.cover .cat{width:44cqmin}.cover h2{font-size:32px;line-height:1.1}.cover .row{justify-content:center}.cover .go{min-height:56px;padding:8px 32px;font-size:21px}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.200)}}
+@keyframes glow{from{background:var(--paper);transform:scale(.88)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.table:has(.cover) .say .cat{display:none}
+.pad{display:grid;gap:10px}
+.pad[inert]{opacity:.35}
+.keys{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:8px}
+.keys button{font-size:28px;min-height:62px;padding:2px;line-height:1;border-radius:18px}
+.keys small{display:block;font:600 13px/1.2 Nunito,sans-serif}
+.keys button:disabled{opacity:.35}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tools button{padding:6px 4px}
+.tools [aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#35182b)}
+.strip{display:flex;gap:6px;justify-content:center;min-height:46px}
+.strip b{width:46px;height:46px;border-radius:14px;background:var(--paper);display:grid;place-items:center;font:500 25px Fredoka,sans-serif}
+.strip b.off{opacity:.45;text-decoration:line-through;text-decoration-thickness:3px;animation:shake .4s}
+.strip b.win{background:var(--sun);color:#3b1830;animation:pop .5s .5s backwards}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.opts button{min-height:60px;border-radius:20px}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.nav button{min-height:56px}
+.dots{display:flex;gap:7px;justify-content:center}.dots i{width:10px;height:10px;border-radius:9px;background:var(--paper)}.dots i.on{background:var(--hero)}
+@media(orientation:landscape) and (min-width:700px){
+.table{grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);grid-template-rows:minmax(0,1fr) minmax(0,auto);column-gap:26px}
+.stage{grid-column:1;grid-row:1/3}.say{grid-column:2;grid-row:1;align-self:end;flex-direction:column;align-items:stretch}.say .cat{width:min(300px,34vh);margin:0 auto -10px}.say p{flex:none;min-height:96px}
+.pad{grid-column:2;grid-row:2;align-self:start}.keys.k9,.keys.k6{--k:3!important}
+}
+@media(orientation:landscape) and (max-height:760px){.keys button{min-height:50px}.say .cat{width:24vh}}
+@media(max-width:480px){.keys.k9{--k:5!important}.keys button{min-height:50px;font-size:24px}.say .cat{width:84px}.say p{font-size:16px;padding:10px 14px}.tools button{font-size:15px}.top h2{font-size:18px}.top{gap:6px}.top button{padding:8px 12px}}
+#w{position:fixed;inset:0;background:#2a0f20b8;display:grid;place-items:center;padding:16px;overflow:auto;z-index:5}
+#w[hidden]{display:none}
+#w>div{background:var(--paper);border-radius:32px;padding:22px 24px;width:min(500px,100%);text-align:center;display:grid;gap:12px}
+#w h2{font-size:32px;line-height:1.1}#w .row{justify-content:center}#w ul{list-style:none;margin:0;padding:0;text-align:left;display:grid;gap:6px}
+#w li{background:var(--soft);border-radius:14px;padding:7px 16px;display:flex;justify-content:space-between}
+#w .cat{width:min(210px,26vh);margin:0 auto -6px}
+#w .asks{grid-template-columns:minmax(0,1fr)}#w .asks button{min-height:56px}#w button:not(.go){background:var(--soft)}
+.stars svg{width:54px;animation:pop .5s backwards}.stars svg:nth-child(2){animation-delay:.25s}.stars svg:nth-child(3){animation-delay:.5s}
+.bit{position:fixed;top:-20px;width:11px;height:11px;border-radius:9px;z-index:6;pointer-events:none;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translate(40px,110vh)}}
+</style>
+<style>
+/* home, pages and small grid pictures */
+.hbar{display:flex;justify-content:flex-end;gap:10px;padding:12px 24px 0}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:light-dark(#fff8,#0003);border-radius:26px;padding:4px}.seg button{background:none;min-height:44px;padding:6px 18px;font-size:16px}.seg button[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#35182b)}
+.sheet .seg{background:var(--soft)}.mid{text-align:center;margin-bottom:20px}
+.hero{padding-top:0}.hero h1{margin-bottom:24px}.big{min-height:62px;padding:10px 38px;font-size:23px}
+.pen{width:44px;min-height:44px;padding:0;display:inline-grid;place-items:center;vertical-align:middle;background:light-dark(#fff9,#0003);margin-left:12px}.pen svg{width:21px;height:21px}
+.kit{justify-self:center;width:min(100%,400px);position:relative}.hero .kit .cat{width:100%;margin:0 0 -26px}
+.tag{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;background:var(--hero);color:var(--on);border-radius:99px;padding:2px 4px 2px 24px;z-index:1;white-space:nowrap;border:4px solid var(--paper)}.tag b{font:500 23px Fredoka,sans-serif}.tag .pen{background:none;color:inherit;margin-left:4px}
+.hero+.sheet{margin-top:0;padding-top:44px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{display:grid;gap:10px;justify-items:center;align-content:start;background:var(--soft);border-radius:30px;padding:18px;font:inherit}.card>b{font:500 24px/1.15 Fredoka,sans-serif}.card small{font:600 15px/1 Nunito,sans-serif;min-height:12px}
+.art{height:150px;display:grid;place-items:center}.art .mini{height:150px;width:auto}
+.pages{position:relative;display:block}.pages i{position:absolute;inset:0;border-radius:8px;background:var(--line);transform:rotate(-9deg)}.pages i+i{background:var(--hero);opacity:.5;transform:rotate(6deg)}.pages .mini{position:relative;display:block}
+.bar{display:block;width:70%;height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--hero);border-radius:9px}
+.wide{display:block;margin:20px auto 0;min-width:240px}
+.mini{display:block;overflow:visible}.mini text{font:500 .8px Fredoka,sans-serif;text-anchor:middle;fill:var(--ink)}.mw{fill:light-dark(#fff,#4d2740)}.my{fill:var(--sun)}.mh{fill:light-dark(#ffb4aa,#a04338)}.mg{fill:light-dark(#d8c9d3,#8a6f82)}
+.mf{fill:none;stroke:var(--line);stroke-width:.05}.me{fill:none;stroke:var(--ink);stroke-width:.15;stroke-linecap:round}.md{fill:none;stroke:var(--hero);stroke-width:.14;stroke-dasharray:.01 .35;stroke-linecap:round}.mp{fill:none;stroke:var(--hero);stroke-width:.4;stroke-linecap:round;stroke-linejoin:round;opacity:.5}.mini circle{fill:var(--hero)}.mx{fill:none;stroke:var(--red);stroke-width:.13;stroke-linecap:round}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.tiles button{position:relative;background:var(--soft);border-radius:26px;padding:16px 10px 14px;display:grid;justify-items:center;align-content:space-between;gap:12px;line-height:1.15}.tiles .mini{height:96px;max-width:100%}.tiles b{font-weight:500}
+.sheet.flat h3:first-child{margin-top:0}
+.tick{position:absolute;top:8px;right:8px;width:28px;height:28px}.tick circle{fill:var(--hero)}.tick path{fill:none;stroke:var(--on);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.acc{background:var(--soft);border-radius:26px;margin-bottom:12px}.acc>button{width:100%;background:none;display:flex;align-items:center;gap:16px;text-align:left;min-height:66px;padding:10px 24px}.acc>button>b{flex:1;font:500 22px/1.2 Fredoka,sans-serif}.acc>button>span{font:600 16px Nunito,sans-serif}.acc>button .mini{height:46px}
+.acc>button::after{content:"";width:11px;height:11px;border:solid var(--hero);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none}.acc.on>button::after{transform:rotate(225deg) translate(-3px,-3px)}
+.acc .pz{padding:4px 16px 18px}.acc .pz button{background:var(--paper)}.pz button{position:relative;min-height:76px}
+.ths{grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}.pz .th{display:flex;align-items:center;gap:14px;padding:12px}.th .mini{height:78px;width:78px;flex:none}.th span{display:grid}.th em{font-style:normal;color:var(--hero)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:20px;margin-bottom:20px}.two h3{margin-top:0}.two .row{margin:18px 0 10px}.two .sub{margin:6px 0}.two h2{font-size:38px}
+.tip{margin-top:22px}#w form{display:grid;gap:16px}
+@media(max-width:860px){.art,.art .mini{height:120px}.card>b{font-size:20px}}
+@media(max-width:560px){.hbar{padding:10px 16px 0}.hero{text-align:center}.hero .row{justify-content:center}.hero .kit{width:250px}.cards{grid-template-columns:minmax(0,1fr)}.card{grid-template-columns:96px minmax(0,1fr);justify-items:start;align-items:center;align-content:center;text-align:left;column-gap:18px}.art{grid-row:1/3;height:90px}.art .mini{height:84px}.card>b{align-self:end}.card>small,.card>.bar{align-self:start}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.two .cat{width:150px;justify-self:center;grid-row:1}.seg button{padding:6px 13px}}
+.nw{white-space:nowrap}
+@media(max-width:900px){.hero h1{font-size:clamp(36px,5.6vw,50px)}}
+.re{width:44px;min-height:44px;padding:0;margin-left:12px;flex:none;display:grid;place-items:center;background:var(--soft)!important}.re svg{width:22px;height:22px}.say p{justify-content:space-between}
+[data-a=voice][aria-pressed=false]{opacity:.6}
+body.talk .say .cat{animation:nodd .7s ease-in-out infinite;transform-origin:50% 90%}@keyframes nodd{0%,100%{transform:rotate(-1.500deg)}50%{transform:rotate(1.500deg) translateY(-3px)}}body.talk .re{color:var(--hero)}
+.two2{justify-content:center;margin-top:20px}.two2 .wide{margin:0}
+.sts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.st{background:var(--soft);border-radius:24px;padding:14px 18px;text-align:center}.st b{display:block;font:500 38px/1.1 Fredoka,sans-serif}.st span{font-size:15px}
+.rule .mini{height:62px;flex:none}.rule p{flex:1;font:500 22px/1.2 Fredoka,sans-serif}.rule p small{font:600 15px Nunito,sans-serif}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;height:170px;border-bottom:0}.days div{display:grid;grid-template-rows:22px minmax(0,1fr) 24px;justify-items:center;position:relative}.days i{align-self:end;width:100%;max-width:26px;background:var(--hero);border-radius:4px 4px 0 0;min-height:0}.days em{font:600 15px/22px Nunito,sans-serif}.days span{font-size:14px;border-top:2px solid var(--line);width:calc(100% + 6px);text-align:center;padding-top:2px}
+.days div:hover::after{content:attr(data-tip);position:absolute;bottom:100%;background:var(--ink);color:light-dark(#fff,#35182b);border-radius:10px;padding:4px 10px;font-size:14px;white-space:nowrap;z-index:2}.days div:nth-child(-n+3)::after{left:0}.days div:nth-child(n+12)::after{right:0}
+.imp,.exs{list-style:none;margin:0;padding:0;display:grid;gap:8px}.imp li{display:grid;grid-template-columns:46px minmax(0,1fr) 52px minmax(0,1.6fr);gap:14px;align-items:center;background:var(--soft);border-radius:20px;padding:10px 16px}.imp .mini{height:44px;width:44px}.imp b{font:500 18px/1.2 Fredoka,sans-serif}.imp div{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:flex-end}.tr{display:inline-flex;align-items:center;gap:6px;font-size:15px}.tr svg{width:13px;fill:var(--ink)}.tr.up svg{fill:light-dark(#1f7a4d,#6fd6a2)}.tr.dn svg{fill:var(--red)}
+.exs li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 80px;gap:14px;align-items:center;padding:6px 0}.exs small{display:block;font-size:14px}.exs .bar{width:100%;border-radius:4px;height:14px}.exs .bar i{border-radius:0 4px 4px 0}.exs b{text-align:right}
+.bk{padding:0 20px 18px;display:grid;gap:12px}textarea{width:100%;font:14px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px;word-break:break-all;font-size:16px}.bk button:not(.go){background:var(--paper)}.sheet .acc{margin-top:24px}.acc+.acc{margin-top:0!important}
+@media(max-width:560px){.sts{grid-template-columns:repeat(2,minmax(0,1fr))}.imp li{grid-template-columns:40px minmax(0,1fr) 40px}.imp div{grid-column:2/4;justify-content:flex-start}.exs li{grid-template-columns:minmax(0,1fr) 70px}.exs .bar{grid-column:1/3;grid-row:2}.hbar{flex-wrap:wrap}.two2 .wide{min-width:0;flex:1}.re{margin-left:6px}.days{gap:3px}}
+.tiles+h3{margin-top:24px}.sheet .tip{margin:0 0 8px;grid-template-columns:110px minmax(0,1fr)}.tip>div{display:flex;align-items:center;justify-content:space-between;gap:16px}.sheet .tip p{margin:0;min-height:0}.tip button{flex:none}
+@media(max-width:560px){.tip>div{flex-direction:column;align-items:flex-start;gap:10px}.sheet .tip{grid-template-columns:80px minmax(0,1fr)}}
+.ban{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(90px,220px);gap:18px;align-items:center;width:100%;text-align:left;background:var(--ink);color:light-dark(#fff,#35182b);border-radius:30px;padding:14px 26px;margin-bottom:18px}.cup{width:64px}.ban b{display:block;font:500 26px/1.1 Fredoka,sans-serif}.ban small{font:600 16px/1.4 Nunito,sans-serif}.ban .bar{width:100%;background:light-dark(#fff3,#0003)}.ban .bar i{background:#ffc83d}
+.pod{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:end}.pod h2{font-size:34px;line-height:1.1;margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;max-width:340px;width:100%;margin:auto}.steps .cat{grid-column:1/4;width:62%;margin:0 auto -5%;z-index:1}.steps i{font:500 34px/1 Fredoka,sans-serif;display:grid;place-items:center;border-radius:10px 10px 0 0;background:var(--line);height:62px}.steps i:nth-of-type(2){height:92px;background:#ffc83d;color:#3b1830;font-size:46px}.steps i:nth-of-type(3){height:44px}
+.road{list-style:none;margin:0;padding:0 0 0 34px;position:relative;display:grid;gap:14px}.road::before{content:"";position:absolute;left:11px;top:12px;bottom:18px;width:4px;background:var(--line)}.road li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto}.road li::before{content:"";position:absolute;left:-34px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--hero);border:5px solid var(--soft);box-sizing:border-box}.road li:last-child::before{background:#ffc83d}.road .past::before{background:var(--line)}.road b{font:500 20px/1.3 Fredoka,sans-serif}.road span{grid-column:1}.road em{grid-column:2;grid-row:1/3;align-self:center;font:500 22px Fredoka,sans-serif}
+.lk{background:none;color:var(--hero);text-decoration:underline;padding:0 4px;min-height:44px;font-size:16px;border-radius:8px}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.wk button{background:var(--soft);border-radius:26px;padding:16px;display:grid;justify-items:center;gap:8px}.wk b{font-weight:500}.ring{width:104px}.ring circle{fill:none;stroke:var(--line);stroke-width:9}.ring .on{stroke:var(--hero);stroke-linecap:round}.ring text{font:500 21px Fredoka,sans-serif;text-anchor:middle;fill:var(--ink)}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.gl li{position:relative;display:grid;grid-template-columns:90px minmax(0,1.5fr) minmax(0,1fr) 62px;gap:14px;align-items:center;background:var(--soft);border-radius:20px;padding:14px 20px}.gl small{font-size:15px}.gl b{font:500 18px/1.25 Fredoka,sans-serif}.gl .bar{width:100%}.gl em{font-style:normal;text-align:right}.gl .ok{background:var(--mark)}
+#w label{display:grid;gap:4px;text-align:left}
+@media(max-width:700px){.pod{grid-template-columns:minmax(0,1fr)}.steps{max-width:240px}.gl li{grid-template-columns:minmax(0,1fr) 62px}.gl small{grid-column:1/3}.gl .bar{grid-column:1/3;grid-row:3}.ban{grid-template-columns:52px minmax(0,1fr);padding:14px 18px;gap:14px}.ban .bar{grid-column:1/3}.cup{width:52px}.ban b{font-size:21px}}
+.coats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#w .coats label{display:grid;justify-items:center;text-align:center;gap:2px;background:var(--soft);border-radius:22px;padding:8px 4px 10px;cursor:pointer;border:4px solid transparent;font-size:15px;line-height:1.2;align-content:start}#w .coats label:has(:checked){border-color:var(--hero);background:var(--paper)}.coats input{position:absolute;opacity:0;width:1px;height:1px}.coats img{width:100%;aspect-ratio:1}#w .coats label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+#w>div:has(.coats){width:min(760px,100%)}@media(max-width:600px){.coats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kit{width:min(100%,330px)}@media(max-width:560px){.hero .kit{width:220px}}
+/* On claude.ai a round button floats in the bottom right corner, so the number keys and tools stay above it */
+body.cl .pad{margin-bottom:58px}
+body.cl .sheet{padding-bottom:84px}
+@media(orientation:landscape) and (min-width:700px) and (max-height:700px){.say .cat{width:17vh!important}.say p{min-height:64px!important;padding:8px 14px}.keys button{min-height:42px!important;font-size:22px}.keys small{line-height:1}.tools button{min-height:42px}.top{padding-block:6px}.table{gap:8px;column-gap:22px}}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:18px 12px}@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}}
+.mk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.mk button{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;background:var(--soft);border-radius:24px;padding:14px 20px;min-height:84px}.mk i{font:500 26px/1 Fredoka,sans-serif;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--paper)}.mk b{display:block;font:500 21px/1.2 Fredoka,sans-serif}.mk small{font:600 15px/1.3 Nunito,sans-serif}.mk em{font:500 20px Fredoka,sans-serif;display:flex;align-items:center;gap:8px}.mk .nx i{background:var(--hero);color:var(--on)}.mk .nx{box-shadow:inset 0 0 0 3px var(--hero)}.medal{width:34px}
+@media(max-width:700px){.mk{grid-template-columns:minmax(0,1fr)}}
+.nxt{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:24px;align-items:center;background:var(--ink);color:light-dark(#fff,#35182b);border-radius:28px;padding:18px 26px}.nxt small{display:block;font:600 15px/1.3 Nunito,sans-serif}.nxt b{font:500 27px/1.15 Fredoka,sans-serif}.nxt .pg span:first-child{display:block;text-align:right;font:500 17px/1.5 Fredoka,sans-serif}.nxt .bar{width:100%;background:light-dark(#fff3,#0003)}.nxt .bar i{background:#ffc83d}
+.stg{margin-top:26px}.stg header{display:flex;align-items:center;gap:12px;margin-bottom:10px}.stg header i{font:500 18px/1 Fredoka,sans-serif;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:light-dark(#fff,#35182b)}.sheet .stg h3{margin:0;font-size:23px}.stg header small{font:600 15px Nunito,sans-serif;margin-left:auto}.set{font:600 15px/1.3 Nunito,sans-serif;margin:12px 0 6px 2px}
+.stg .mk{margin-top:0}.mk.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.mk.c3 button{padding:12px 14px;gap:12px;grid-template-columns:46px minmax(0,1fr) auto}.mk.c3 i{width:46px;height:46px;font-size:22px}.mk.c3 b{font-size:19px}.mk.c3 em{font-size:17px;gap:5px}.mk.c3 .medal{width:26px}
+@media(max-width:700px){.mk.c2,.mk.c3{grid-template-columns:minmax(0,1fr)}.nxt{grid-template-columns:minmax(0,1fr) auto;padding:16px 18px}.nxt .pg{grid-column:1/3;grid-row:2}}
+.mk b,.mk small{white-space:nowrap}
+.inst{background:var(--sun);color:#3b1830;border-radius:22px;padding:14px 20px;margin-top:12px;font-size:17px}
+</style>
+<main id="v"></main>
+<div id="w" hidden></div>
+<script>
+/* ---------- Puzzle rules and solving logic (no page access here) ----------
+   A puzzle definition d has: t (type), n (highest number), W and H (grid size), and for some types reg, grey, dots or path. */
+const bit=v=>1<<(v-1),pop=m=>{let c=0;while(m){m&=m-1;c++}return c},low=m=>32-Math.clz32(m&-m),vals=m=>{const o=[];while(m){o.push(low(m));m&=m-1}return o};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+function build(d,plain){
+  const {n,W}=d,t=plain?({irr:'irr',scat:'irr',sam:'sam',samd:'sam'}[d.t]||'classic'):d.t,N=W*d.H,U=[],links=[],used=new Uint8Array(N);
+  const add=(t,cells,name)=>U.push({t,cells,name});
+  if(t==='sam'||t==='samd'){for(const[a,b]of[[0,0],[4,3]])for(const i of range(6)){
+    const box=range(6).map(j=>(a+(i>>1)*2+Math.floor(j/3))*W+b+i%2*3+j%3);
+    if(!U.some(u=>u.t==='box'&&u.cells.join()===box.join()))add('box',box,'this box');
+    add('row',range(6).map(j=>(a+i)*W+b+j),'this row');add('column',range(6).map(j=>(a+j)*W+b+i),'this column');
+  }if(t==='samd')for(const[a,b]of[[0,0],[4,3]]){add('diagonal',range(6).map(i=>(a+i)*W+b+i),'this diagonal');add('diagonal',range(6).map(i=>(a+i)*W+b+5-i),'this diagonal')}
+  }else{
+    if(t==='irr'||t==='scat'){for(const k of range(n)){const c=range(N).filter(i=>+d.reg[i]===k);if(t==='scat'&&d.grey[0].includes(c[0]))add('shaded',c,'these shaded squares');else add('shape',c,'this shape')}}
+    else{const R={4:2,6:2,9:3}[n],C=n/R;for(const k of range(n))add('box',range(n).map(j=>(Math.floor(k/R)*R+Math.floor(j/C))*n+k%R*C+j%C),'this box')}
+    for(const k of range(n))add('row',range(n).map(j=>k*n+j),'row '+(k+1));
+    for(const k of range(n))add('column',range(n).map(j=>j*n+k),'column '+(k+1));
+    if(t==='diag'){add('diagonal',range(n).map(i=>i*n+i),'this diagonal');add('diagonal',range(n).map(i=>i*n+n-1-i),'this diagonal')}
+    if(t==='extra')for(const g of d.grey)add('shaded',g,'these shaded squares');
+    if(t==='non'||t==='cons'){const dot=new Set((d.dots||[]).map(String));for(const i of range(N))for(const j of[i%n<n-1?i+1:-1,i+n<N?i+n:-1])if(j>0)links.push([i,j,dot.has(i+','+j)?'cons':'non'])}
+    if(t==='pal')d.path.forEach((a,i)=>{const b=d.path[d.path.length-1-i];if(a<b)links.push([a,b,'eq'])});
+  }
+  U.forEach(u=>u.cells.forEach(i=>used[i]=1));
+  const P=range(N).map(()=>new Set());U.forEach(u=>u.cells.forEach(i=>u.cells.forEach(j=>i!==j&&P[i].add(j))));
+  const kn=range(N).map(()=>[]);
+  if(t==='knight')for(const i of range(N)){const r=Math.floor(i/n),c=i%n;for(const[a,b]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])if(r+a>=0&&r+a<n&&c+b>=0&&c+b<n){const j=(r+a)*n+c+b;kn[i].push(j);P[i].add(j)}}
+  if(t==='king')for(const i of range(N))for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const r=Math.floor(i/n)+a,c=i%n+b;if(r>=0&&r<n&&c>=0&&c<n){kn[i].push(r*n+c);P[i].add(r*n+c)}}
+  const L=range(N).map(()=>[]);for(const[a,b,k]of links){L[a].push([b,k]);L[b].push([a,k])}
+  const reg=range(N).map(i=>U.findIndex(u=>(u.t==='box'||u.t==='shape'||t==='scat'&&u.t==='shaded')&&u.cells.includes(i)));
+  return{d,n,N,W,H:d.H,units:U,peers:P.map(s=>[...s]),links:L,kn,used,reg,full:(1<<n)-1,cells:range(N).filter(i=>used[i])};
+}
+const NON=[],CON=[];for(let m=0;m<512;m++){let a=0,b=0;for(let v=0;v<9;v++){const t=(1<<v+1|1<<v>>1)&511;if(m&~t&~(1<<v))a|=1<<v;if(m&t)b|=1<<v}NON[m]=a;CON[m]=b}
+const allow=(k,m)=>k==='eq'?m:k==='non'?NON[m]:CON[m];
+// What still fits in each empty square, using only numbers already written
+function marks(P,g){
+  const c=new Int16Array(P.N);
+  for(const i of P.cells)if(!g[i]){let m=P.full;for(const j of P.peers[i])if(g[j])m&=~bit(g[j]);for(const[j,k]of P.links[i])if(g[j])m&=allow(k,bit(g[j]));c[i]=m}
+  return c;
+}
+const cands=(P,g,i)=>vals(marks(P,g)[i]);
+const ORDER=['last','spot','only'],MORE=['link','locked','pair','hidden','triple','wing','try'];
+function single(P,g,c,order,cell){
+  const ok=i=>cell===undefined||i===cell,seen=(i,v)=>P.peers[i].find(j=>g[j]===v);
+  for(const k of order){
+    if(k==='last')for(const u of P.units){const e=u.cells.filter(i=>!g[i]);if(e.length===1&&ok(e[0])){let m=P.full;u.cells.forEach(i=>{if(g[i])m&=~bit(g[i])});return{k,i:e[0],v:low(m),u,hot:[],x:[]}}}
+    if(k==='spot')for(const u of P.units)for(let v=1;v<=P.n;v++){
+      let s=-1,m=0;for(const i of u.cells){if(g[i]===v){m=9;break}if(!g[i]&&c[i]&bit(v)){s=i;if(++m>1)break}}
+      if(m===1&&ok(s)){const x=u.cells.filter(i=>!g[i]&&i!==s);return{k,i:s,v,u,x,hot:[...new Set(x.map(i=>seen(i,v)??(P.links[i].find(([j,t])=>g[j]&&!(allow(t,bit(g[j]))&bit(v)))||[])[0]).filter(j=>j!==undefined))]}}
+    }
+    if(k==='only')for(const i of P.cells)if(!g[i]&&ok(i)&&c[i]&&!(c[i]&c[i]-1)){
+      const v=low(c[i]),hot=[];for(let w=1;w<=P.n;w++)if(w!==v){const j=seen(i,w);if(j!==undefined)hot.push(j)}
+      for(const[j]of P.links[i])if(g[j])hot.push(j);
+      return{k,i,v,hot:[...new Set(hot)],x:[]}
+    }
+  }
+  return null;
+}
+// One round of removing marks. Each returned item says which squares prove it and what is crossed out.
+function elim(P,g,c,kinds){
+  const cut=(cells,m)=>cells.filter(i=>!g[i]&&c[i]&m).map(i=>[i,c[i]&m]);
+  for(const k of kinds){
+    if(k==='link')for(const i of P.cells)if(!g[i])for(const[j,t]of P.links[i])if(!g[j]){const m=c[i]&~allow(t,c[j]);if(m)return{k,t,cells:[j],m:c[j],out:[[i,m]]}}
+    if(k==='locked')for(const u of P.units)for(let v=1;v<=P.n;v++){
+      const s=u.cells.filter(i=>!g[i]&&c[i]&bit(v));if(s.length<2||s.length>5||u.cells.some(i=>g[i]===v))continue;
+      const w=P.units.find(w=>w!==u&&s.every(i=>w.cells.includes(i))&&w.cells.some(i=>!s.includes(i)&&!g[i]&&c[i]&bit(v)));
+      if(w)return{k,u,w,v,cells:s,m:bit(v),out:cut(w.cells.filter(i=>!s.includes(i)),bit(v))};
+      const see=P.cells.filter(i=>!g[i]&&!s.includes(i)&&c[i]&bit(v)&&s.every(j=>P.peers[i].includes(j)));
+      if(see.length)return{k:'seen',u,v,cells:s,m:bit(v),out:cut(see,bit(v))};
+    }
+    if(k==='pair'||k==='triple'){const z=k==='pair'?2:3;for(const u of P.units){
+      const e=u.cells.filter(i=>!g[i]);if(e.length<=z)continue;
+      const f=e.filter(i=>pop(c[i])<=z),go=(a,s,m)=>{if(pop(m)>z)return null;if(s.length===z){const out=cut(e.filter(i=>!s.includes(i)),m);return out.length?{k,u,cells:s,m,out}:null}
+        for(let q=a;q<f.length;q++){const r=go(q+1,[...s,f[q]],m|c[f[q]]);if(r)return r}return null};
+      const r=go(0,[],0);if(r)return r}}
+    if(k==='hidden')for(const u of P.units){
+      const e=u.cells.filter(i=>!g[i]),w=[];for(let v=1;v<=P.n;v++){const s=e.filter(i=>c[i]&bit(v));if(s.length===2)w.push([v,s])}
+      for(const[a,s]of w)for(const[b,q]of w)if(a<b&&s[0]===q[0]&&s[1]===q[1]){const m=bit(a)|bit(b),out=cut(s,P.full&~m);if(out.length)return{k,u,cells:s,m,out}}
+    }
+    if(k==='wing')for(const[A,B]of[['row','column'],['column','row']])for(let v=1;v<=P.n;v++){
+      const w=P.units.filter(u=>u.t===A).map(u=>u.cells.filter(i=>!g[i]&&c[i]&bit(v))).filter(s=>s.length===2);
+      for(const a of w)for(const b of w)if(a!==b){const X=a.map(i=>P.units.find(u=>u.t===B&&u.cells.includes(i)));if(X[0].cells.includes(b[0])&&X[1].cells.includes(b[1])){
+        const s=[...a,...b],out=cut([...new Set(X.flatMap(u=>u.cells))].filter(i=>!s.includes(i)),bit(v));if(out.length)return{k,v,cells:s,m:bit(v),out}}}
+    }
+    // Suppose a square with two choices holds one of them. If that leaves some square or line with nothing, it is the other one.
+    if(k==='try')for(const i of P.cells)if(!g[i]&&pop(c[i])===2)for(const v of vals(c[i]))if(fails(P,g,c,i,v))return{k,v,cells:[i],m:bit(v),out:[[i,bit(v)]]};
+  }
+  return null;
+}
+function fails(P,g,c,i,v){
+  c=c.slice();g=g.slice();const q=[[i,v]];
+  while(q.length){
+    const[j,w]=q.pop();if(g[j]){if(g[j]!==w)return true;continue}if(!(c[j]&bit(w)))return true;g[j]=w;
+    for(const k of P.peers[j])if(g[k]===w)return true;else if(!g[k])c[k]&=~bit(w);
+    for(const[k,t]of P.links[j])if(!g[k])c[k]&=allow(t,bit(w));
+    for(const k of P.cells)if(!g[k]){if(!c[k])return true;if(!(c[k]&c[k]-1))q.push([k,low(c[k])])}
+    for(const u of P.units)for(let n=1;n<=P.n;n++)if(!u.cells.some(k=>g[k]===n)){const f=u.cells.filter(k=>!g[k]&&c[k]&bit(n));if(!f.length)return true;if(f.length===1)q.push([f[0],n])}
+  }
+  return false;
+}
+const apply=(c,e)=>e.out.forEach(([i,m])=>c[i]&=~m);
+// The next provable number. via lists the crossings-out that were needed first.
+function find(P,g,{order=ORDER,more=MORE,cell}={}){
+  let c=marks(P,g),s=single(P,g,c,order,cell);if(s)return{...s,via:[]};
+  const via=[];
+  for(let q=0;q<250;q++){
+    const e=elim(P,g,c,more);if(!e)return null;
+    apply(c,e);via.push(e);
+    if(s=single(P,g,c,order,cell)){
+      let keep=via.slice();
+      for(const e of via){const t=keep.filter(x=>x!==e),d=marks(P,g);t.forEach(x=>apply(d,x));
+        const r=single(P,g,d,[s.k],s.i);
+        // a crossing-out is needed if the answer, or a later crossing-out, no longer follows without it
+        if(r&&r.v===s.v&&t.every((x,q)=>holds(P,g,x,t.slice(0,q))))keep=t}
+      return{...s,via:keep};
+    }
+  }
+  return null;
+}
+function holds(P,g,x,before){
+  const c=marks(P,g);before.forEach(e=>apply(c,e));
+  if(x.k==='try')return fails(P,g,c,x.cells[0],x.v);
+  if(x.k==='link'||x.k==='pair'||x.k==='triple')return x.cells.every(i=>!(c[i]&~x.m));
+  if(x.k==='hidden')return x.u.cells.every(i=>g[i]||x.cells.includes(i)||!(c[i]&x.m));
+  if(x.k==='wing')return x.cells.every(i=>['row','column'].some(t=>{const u=P.units.find(u=>u.t===t&&u.cells.includes(i));return u.cells.filter(j=>!g[j]&&c[j]&x.m).every(j=>x.cells.includes(j))}));
+  return x.u.cells.every(i=>g[i]||x.cells.includes(i)||!(c[i]&x.m));
+}
+function solveBy(P,g,opt){g=g.slice();const u={};let s,left=P.cells.filter(i=>!g[i]).length;while(left--&&(s=find(P,g,opt))){g[s.i]=s.v;u[s.k]=(u[s.k]||0)+1;s.via.forEach(e=>u[e.k]=(u[e.k]||0)+1)}return P.cells.every(i=>g[i])?{g,u}:null}
+// Search used to fill new grids and to count answers
+function search(P,g,lim,rnd){
+  const out=[];let steps=0;
+  const prop=(c,q)=>{while(q.length){const i=q.pop(),m=c[i];if(!m)return false;if(!(m&m-1))for(const j of P.peers[i])if(c[j]&m){c[j]&=~m;q.push(j)}for(const[j,k]of P.links[i]){const x=c[j]&allow(k,m);if(x!==c[j]){c[j]=x;q.push(j)}}}return true};
+  const hid=c=>{for(;;){let ch=false;for(const u of P.units){let o=0,t=0;for(const i of u.cells){t|=o&c[i];o|=c[i]}if(o!==P.full)return false;const s=o&~t;if(s)for(const i of u.cells){const x=c[i]&s;if(x&&x!==c[i]){c[i]=x;ch=true;if(!prop(c,[i]))return false}}}if(!ch)return true}};
+  const rec=c=>{if(++steps>4000||!hid(c))return;let b=-1,bn=99;for(const i of P.cells){const p=pop(c[i]);if(p>1&&p<bn){b=i;bn=p}}
+    if(b<0){out.push(Array.from(c,(m,i)=>P.used[i]?low(m):0));return}
+    for(const v of rnd?shuffle(vals(c[b])):vals(c[b])){const d=c.slice();d[b]=bit(v);if(prop(d,[b]))rec(d);if(out.length>=lim)return}};
+  const c=new Int16Array(P.N).fill(P.full);for(const i of P.cells)if(g[i])c[i]&=bit(g[i]);
+  if(prop(c,P.cells.slice()))rec(c);return out;
+}
+// A new puzzle in the same style. Numbers are taken away only while the rest can still be proven, so there is always one answer.
+function make(d,gaps,hard){
+  let best;
+  for(let t=0;t<(hard?4:2);t++){
+    let base=build(d.t==='cons'?{...d,t:'classic'}:d),sol;
+    for(let q=0;q<60&&!sol;q++)sol=search(base,Array(base.N).fill(0),1,true)[0];
+    if(!sol)continue;
+    let e=d;if(d.t==='cons'){const n=d.n,dots=[];range(n*n).forEach(i=>{for(const j of[i%n<n-1?i+1:-1,i+n<n*n?i+n:-1])if(j>0&&Math.abs(sol[i]-sol[j])===1)dots.push([i,j])});e={...d,dots}}
+    const P=build(e),g=sol.slice();let k=0;
+    for(const i of shuffle(P.cells)){if(k>=gaps)break;const v=g[i];g[i]=0;
+      if(hard?search(P,g,2).length===1:solveBy(P,g,{more:P.d.t==='cons'||P.d.t==='non'?['link']:[]}))k++;else g[i]=v}
+    const s=solveBy(P,g);if(!s)continue;
+    const need=MORE.reduce((a,m)=>a+(s.u[m]||0),0)+(s.u.seen||0),sc=k+(hard?Math.min(need,3)*20:0);
+    if(!best||sc>best.sc)best={d:e,g,sol,sc,k,need};
+    if(k>=gaps&&(!hard||need))break;
+  }
+  return best;
+}
+</script>
+<script>
+/* ---------- Past papers ----------
+   Lower Silesia Sudoku Championships, grades 1 to 3, then ten mock exams made for this game (y is 0, st says which round they copy). y year, r round, k place on the paper, p points, t type, n highest number,
+   W and H grid size, g given numbers (0 is empty), s the answer, reg shapes, grey shaded squares, dots, path the palindrome line. */
+const PZ=[{"y":2019,"r":"Qualifier","k":0,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0240100000040130","s":"3241142323144132"},
+{"y":2019,"r":"Qualifier","k":1,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0200000310000010","s":"3241412314322314"},
+{"y":2019,"r":"Qualifier","k":2,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0040003003000200","s":"3142243113244213"},
+{"y":2019,"r":"Qualifier","k":3,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"1000001004000003","s":"1234431234212143"},
+{"y":2019,"r":"Qualifier","k":4,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"003000602403300600005002206305000200","s":"143526652413321654465132216345534261"},
+{"y":2019,"r":"Qualifier","k":5,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"000000500064016003400120630002000000","s":"364251521364216543453126635412142635"},
+{"y":2019,"r":"Qualifier","k":6,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"400200000001002605106300500000004006","s":"415263623541342615156324561432234156"},
+{"y":2019,"r":"Qualifier","k":7,"p":5,"t":"classic","n":6,"W":6,"H":6,"g":"010000030000500002400005000010000060","s":"214356635421563142421635356214142563"},
+{"y":2019,"r":"Qualifier","k":8,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"000000060010203045005060700080901020003040500060708090002070300370109050040000000","s":"438517962617293845925864731584931627793642518261758493152476389376189254849325176"},
+{"y":2019,"r":"Qualifier","k":9,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"000000000000000500023400010000000306","s":"436251652134361542123465514623245316","reg":"011111000221330244350224355524335544"},
+{"y":2019,"r":"Round 2","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"300050510000140000000015000064060003","s":"324651516342145236632415253164461523"},
+{"y":2019,"r":"Round 2","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"060001000003020105501020100000400010","s":"364251215463623145541326152634436512"},
+{"y":2019,"r":"Round 2","k":2,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"300005005300060050020040006500100002","s":"312465645321461253523146236514154632"},
+{"y":2019,"r":"Round 2","k":3,"p":3,"t":"irr","n":6,"W":6,"H":6,"g":"010000065000004300000210000000000000","s":"216534365142154326643215521463432651","reg":"000111020131220331422533424535444555"},
+{"y":2019,"r":"Round 2","k":4,"p":3,"t":"irr","n":6,"W":6,"H":6,"g":"000000064500050300043200000000000000","s":"325146264513456321143265512634631452","reg":"000011200111222313242333444553445555"},
+{"y":2019,"r":"Round 2","k":5,"p":4,"t":"irr","n":6,"W":6,"H":6,"g":"600000003000054000000000000040000001","s":"631452423165254316162534516243345621","reg":"001122011223012243015543055443554433"},
+{"y":2019,"r":"Round 2","k":6,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"300000100000020000004000000600000010","s":"345126162435621543534261413652256314"},
+{"y":2019,"r":"Round 2","k":7,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"010040002300000000000000000000000153","s":"613245542316351462426531135624264153"},
+{"y":2019,"r":"Round 2","k":8,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"000000000004000020000006003060010302","s":"324651156234461523532416243165615342"},
+{"y":2019,"r":"Round 3","k":0,"p":8,"t":"sam","n":6,"W":9,"H":10,"g":"000000000056130000040050000030000000012000000000000650000000010000050040000061230000000000","s":"123564000456132000241356000635421000312645123564213654000324516000156342000461235000532461"},
+{"y":2019,"r":"Round 3","k":1,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"000000001000090070050071428900007680004000900083100005541680030020030000300000000","s":"478526391132498576659371428915247683264853917783169245541682739827935164396714852"},
+{"y":2019,"r":"Round 3","k":2,"p":9,"t":"classic","n":9,"W":9,"H":9,"g":"005430010310500040000080000139200000000000000000008536000050000090004081040096200","s":"865432917312579648974681325139265874658743192427918536283157469596324781741896253"},
+{"y":2019,"r":"Grand final","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000000300640100060060004025006000000","s":"546321312645154263263514425136631452"},
+{"y":2019,"r":"Grand final","k":1,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000000062340004600005100026410000000","s":"143562562341214653635124326415451236"},
+{"y":2019,"r":"Grand final","k":2,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"200000010020600300003006040010000005","s":"264531315624651342423156546213132465"},
+{"y":2019,"r":"Grand final","k":3,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000000052004003060040300100540000000","s":"461253352614213465645321136542524136"},
+{"y":2019,"r":"Grand final","k":4,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"000000000100000230000000400000560000","s":"241653635142154236326514412365563421"},
+{"y":2019,"r":"Grand final","k":5,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"100005000000020400003050000000000000","s":"146325352146521463463251235614614532","reg":"001122011222001132405533444553445533"},
+{"y":2019,"r":"Grand final","k":6,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"008305700051000620020090080010709040005000900040103050080030070037000560006407800","s":"468325791951874623723691485612759348375248916849163257284536179137982564596417832"},
+{"y":2019,"r":"Grand final","k":7,"p":7,"t":"classic","n":9,"W":9,"H":9,"g":"000070046000001380000300190500080600000405000003060005039008000085100000160040000","s":"391872546254691387678354192517983624926415738843267915739528461485136279162749853"},
+{"y":2019,"r":"Grand final","k":8,"p":8,"t":"knight","n":9,"W":9,"H":9,"g":"000001080000000901000000060100000005020000000703000000080400000009050000000206000","s":"674931582832567941915842763198724635426315897753698214581479326269153478347286159"},
+{"y":2019,"r":"Grand final","k":9,"p":9,"t":"irr","n":9,"W":9,"H":9,"g":"100900504050090020000000000004008009030070050200600100000000000090060030309002005","s":"162983574856391427628459713574218369931874256247635198783526941495167832319742685","reg":"011111122000001123405522123400552223444453333466655773468665573468877777668888887"},
+{"y":2019,"r":"Grand final","k":10,"p":10,"t":"non","n":9,"W":9,"H":9,"g":"008400000090010000030080000002700000000000000000001800000040090000090040000006200","s":"528479163794613528136285974362758419815924637479361852251847396683592741947136285"},
+{"y":2019,"r":"Grand final","k":11,"p":12,"t":"extra","n":9,"W":9,"H":9,"g":"000070060000608004005000900040030010300801002020040030001000400400705000070060000","s":"214973865937658124865124973748236519356891742129547638691382457482715396573469281","grey":[[5,15,19,27,40,53,61,65,75]]},
+{"y":2024,"r":"Round 1","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000300000260013026650130026000001000","s":"265341134265413526652134526413341652"},
+{"y":2024,"r":"Round 1","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"005000403000504003200506000302000100","s":"625431413625564213231546146352352164"},
+{"y":2024,"r":"Round 1","k":2,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"500300023000040010050040000250005006","s":"561324423165346512152643634251215436"},
+{"y":2024,"r":"Round 1","k":3,"p":4,"t":"irr","n":6,"W":6,"H":6,"g":"060040000036010000250060000600040005","s":"163542425136612453254361531624346215","reg":"000111000111223333244533244555224455"},
+{"y":2024,"r":"Round 1","k":4,"p":4,"t":"irr","n":6,"W":6,"H":6,"g":"000400406000300540201000065000000100","s":"623415456321312546241653165234534162","reg":"000111001112302222334442335544355554"},
+{"y":2024,"r":"Round 1","k":5,"p":6,"t":"diag","n":6,"W":6,"H":6,"g":"000000500004010230000060200006003100","s":"164523532614416235325461241356653142"},
+{"y":2024,"r":"Round 1","k":6,"p":7,"t":"classic","n":9,"W":9,"H":9,"g":"401007020200610307007004910060075100020000030004890060059400200302089006040500801","s":"431957628295618347687324915963275184528146739174893562859461273312789456746532891"},
+{"y":2024,"r":"Round 1","k":7,"p":9,"t":"classic","n":9,"W":9,"H":9,"g":"100304068050069000408010907010900003070421080200007010602040301000190040740603002","s":"129374568357869124468215937514986273973421685286537419692748351835192746741653892"},
+{"y":2024,"r":"Round 2","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000400000623000034240000164000005000","s":"632415451623516234243561164352325146"},
+{"y":2024,"r":"Round 2","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"350040040000004000000600000010010052","s":"356241142563264135531624425316613452"},
+{"y":2024,"r":"Round 2","k":2,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"300006060020003600005100030060400001","s":"352416164523213645645132531264426351"},
+{"y":2024,"r":"Round 2","k":3,"p":2,"t":"irr","n":6,"W":6,"H":6,"g":"000002200500030004000400005010400360","s":"351642264531536124123456645213412365","reg":"000111000111223455223455223455333444"},
+{"y":2024,"r":"Round 2","k":4,"p":3,"t":"irr","n":6,"W":6,"H":6,"g":"040006010005100000002050000400300600","s":"543216214365136524462153625431351642","reg":"001222011332001332401352441355444555"},
+{"y":2024,"r":"Round 2","k":5,"p":4,"t":"irr","n":6,"W":6,"H":6,"g":"000000240000050430000501060300000060","s":"316254245613152436634521561342423165","reg":"000111220111220333220443555443555443"},
+{"y":2024,"r":"Round 2","k":6,"p":7,"t":"classic","n":9,"W":9,"H":9,"g":"041600030306204507050030002000980071018000950690041000100020040804509106070006390","s":"241657839386294517957138462423985671718362954695741283169823745834579126572416398"},
+{"y":2024,"r":"Round 2","k":7,"p":9,"t":"diag","n":9,"W":9,"H":9,"g":"050000400900002060800547002060009357000000000193400080300964005020300001008000030","s":"251693478974812563836547192462189357785236914193475286317964825629358741548721639"},
+{"y":2024,"r":"Round 3","k":0,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"000142000060600010010005020000134000","s":"365142241563652314413625526431134256"},
+{"y":2024,"r":"Round 3","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"000000412000000000060203000400500006","s":"356124412635243561165243631452524316"},
+{"y":2024,"r":"Round 3","k":2,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"000050506340200000400013000000000504","s":"143652526341231465465213354126612534"},
+{"y":2024,"r":"Round 3","k":3,"p":2,"t":"irr","n":6,"W":6,"H":6,"g":"013050000040004003600005040030020504","s":"413256562341254163631425145632326514","reg":"001111000011222233224443554443555533"},
+{"y":2024,"r":"Round 3","k":4,"p":3,"t":"irr","n":6,"W":6,"H":6,"g":"300650005040063010000402000004504000","s":"342651215346463215156432631524524163","reg":"011222011233001233001234555434555444"},
+{"y":2024,"r":"Round 3","k":5,"p":4,"t":"irr","n":6,"W":6,"H":6,"g":"340000050302000000000000206000400060","s":"342516651342124653563124216435435261","reg":"011222001122000112333344355344555544"},
+{"y":2024,"r":"Round 3","k":6,"p":3,"t":"diag","n":6,"W":6,"H":6,"g":"051000000003006020000060020010000400","s":"351246642153516324234561423615165432"},
+{"y":2024,"r":"Round 3","k":7,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"100300500040300000600500000000000400","s":"142365563241354612621534435126216453"},
+{"y":2024,"r":"Round 3","k":8,"p":5,"t":"diag","n":6,"W":6,"H":6,"g":"000500000000560400000000006120000300","s":"132546645231563412421653356124214365"},
+{"y":2024,"r":"Grand final","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000020600300002004400500001006050000","s":"134625625341562134413562341256256413"},
+{"y":2024,"r":"Grand final","k":1,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"020501000200200010060004002000604030","s":"326541415263243615561324132456654132"},
+{"y":2024,"r":"Grand final","k":2,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"014000300000000062000500063010100640","s":"214356356124531462642531463215125643"},
+{"y":2024,"r":"Grand final","k":3,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"612000003000120005000000001023000060","s":"612354543216124635356142461523235461"},
+{"y":2024,"r":"Grand final","k":4,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"016045000000050000600201000000000000","s":"216345425163154632643251361524532416","reg":"011122011222001342053344055344555334"},
+{"y":2024,"r":"Grand final","k":5,"p":6,"t":"diag","n":6,"W":6,"H":6,"g":"000000600203005102000000000000000060","s":"352416614253465132123645546321231564"},
+{"y":2024,"r":"Grand final","k":6,"p":8,"t":"classic","n":9,"W":9,"H":9,"g":"300400050009508000008000607801040090007209400050070802105000300000801200040003001","s":"362417958479568123518932647821345796637289415954176832185624379793851264246793581"},
+{"y":2024,"r":"Grand final","k":7,"p":9,"t":"classic","n":9,"W":9,"H":9,"g":"000625700000080514300000280050230000103000802000071090034000007712050000009718000","s":"481625739627389514395147286958234671173596842246871395834962157712453968569718423"},
+{"y":2024,"r":"Grand final","k":8,"p":10,"t":"cons","n":9,"W":9,"H":9,"g":"100000000060000000009000000000000000000000000000000000002000900030000040900000002","s":"153426789267189453489357216314298675526734891798615324672541938835962147941873562","dots":[[2,3],[5,6],[6,7],[7,8],[10,11],[13,14],[15,16],[19,20],[24,25],[31,32],[33,34],[38,39],[40,41],[42,43],[46,47],[51,52],[54,55],[57,58],[68,69],[75,76],[78,79],[0,9],[1,10],[18,27],[21,30],[23,32],[26,35],[28,37],[39,48],[41,50],[45,54],[48,57],[52,61],[59,68],[61,70],[62,71],[63,72],[64,73],[66,75],[67,76],[68,77]]},
+{"y":2024,"r":"Grand final","k":9,"p":15,"t":"irr","n":9,"W":9,"H":9,"g":"100080003080400000000200180000000051800609002790000000078002000000005010200050007","s":"129784563687413925453267189362948751815639472791526834578192346946375218234851697","reg":"000111122000011122300114225333444255336642255336444555366477885667778888667777888"},
+{"y":2024,"r":"Grand final","k":10,"p":11,"t":"pal","n":9,"W":9,"H":9,"g":"570000080600450903003000040020000000010060050000000060060000700702098006030000020","s":"574931682681452973293687145926845317418763259357219468865324791742198536139576824","path":[51,42,33,23,22,21,29,38,47,57,58,59]},
+{"y":2024,"r":"Grand final","k":11,"p":16,"t":"extra","n":9,"W":9,"H":9,"g":"500000400410000020023000009004500000000670000000089000200006500090000670007000048","s":"589132467416957823723864159834521796951673284672489315248796531195348672367215948","grey":[[4,5,14,15,24,25,34,35,44],[36,45,46,55,56,65,66,75,76]]},
+{"y":2025,"r":"Round 1","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"060050304006031000000230400503010060","s":"162354354126231645645231426513513462"},
+{"y":2025,"r":"Round 1","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"000350000104260000000065603000041000","s":"412356356124265413134265623541541632"},
+{"y":2025,"r":"Round 1","k":2,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"000000000123030402204010615000000000","s":"123546456123531462264315615234342651"},
+{"y":2025,"r":"Round 1","k":3,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"100056000000010302302010000000240001","s":"123456456123514362362514631245245631"},
+{"y":2025,"r":"Round 1","k":4,"p":5,"t":"diag","n":6,"W":6,"H":6,"g":"000000200500040060010050001004000000","s":"135246264531543162612453351624426315"},
+{"y":2025,"r":"Round 1","k":5,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"020000056000300000000001000310000040","s":"123654456123315462642531264315531246","reg":"000111000121333221433222434555444555"},
+{"y":2025,"r":"Round 1","k":6,"p":10,"t":"classic","n":9,"W":9,"H":9,"g":"000070000056180007780025030620900073300704001140002058030590062500046380000030000","s":"213679845456183297789425136625918473398754621147362958834591762571246389962837514"},
+{"y":2025,"r":"Round 1","k":7,"p":13,"t":"classic","n":9,"W":9,"H":9,"g":"052300008300002000680510030010600070093000860060005040070051083000700005800006910","s":"152364798349872156687519234214683579593147862768925341976251483431798625825436917"},
+{"y":2025,"r":"Round 2","k":0,"p":14,"t":"sam","n":6,"W":9,"H":10,"g":"010600000203000000040000000000345000002000600001000400000123000000000020000000304000001000","s":"514623000263451000345162000126345000632514632451236451000123546000465123000652314000341265"},
+{"y":2025,"r":"Round 2","k":1,"p":15,"t":"sam","n":6,"W":9,"H":10,"g":"004500000030060000200001000100000000060000100005000020000000003000400002000050060000006300","s":"614532000532164000246351000153426000361245136425613524000562413000431652000354261000126345"},
+{"y":2025,"r":"Round 2","k":2,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"049000061000032050070400003010700900000301000004009010500003070080250000730000180","s":"349578261168932754275416893813745926927361548654829317596183472481257639732694185"},
+{"y":2025,"r":"Round 2","k":3,"p":9,"t":"classic","n":9,"W":9,"H":9,"g":"002000390040000150000094200010260000200000005000045060009580000037000080054000700","s":"782651394943728156561394278415269837296873415378145962129587643637412589854936721"},
+{"y":2025,"r":"Round 3","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"040020200003003200004600400002060050","s":"341526256413613245524631435162162354"},
+{"y":2025,"r":"Round 3","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"100600006002004000000300600400005001","s":"123645456132234516561324612453345261"},
+{"y":2025,"r":"Round 3","k":2,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"000000502003000402003005301004050000","s":"134256562143615432243615321564456321"},
+{"y":2025,"r":"Round 3","k":3,"p":3,"t":"diag","n":6,"W":6,"H":6,"g":"001005020000050000000060000010100400","s":"341625526143654231213564465312132456"},
+{"y":2025,"r":"Round 3","k":4,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"020003000000000025450000000000500060","s":"126543345216613425452631261354534162"},
+{"y":2025,"r":"Round 3","k":5,"p":5,"t":"diag","n":6,"W":6,"H":6,"g":"000500500400000005600000001003006000","s":"124536563421432165615342241653356214"},
+{"y":2025,"r":"Round 3","k":6,"p":3,"t":"irr","n":6,"W":6,"H":6,"g":"200000500001060000000030400002000003","s":"235164546321361245152436413652624513","reg":"001111000112330222333422355444555544"},
+{"y":2025,"r":"Round 3","k":7,"p":4,"t":"irr","n":6,"W":6,"H":6,"g":"000500006001400010050003500100002000","s":"314526246351435612651243523164162435","reg":"001111000121330222333422535444555544"},
+{"y":2025,"r":"Round 3","k":8,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"000004650000200001500006000065400000","s":"123654654123236541541236312465465312","reg":"001122000122304112344152334555334455"},
+{"y":2025,"r":"Grand final","k":0,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"200006001000000503306000000200400001","s":"234156561324142563356412613245425631"},
+{"y":2025,"r":"Grand final","k":1,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"000400050003010506605010300050002000","s":"123465456123214536635214341652562341"},
+{"y":2025,"r":"Grand final","k":2,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"120000006000040510015030000300000042","s":"123465456123342516615234264351531642"},
+{"y":2025,"r":"Grand final","k":3,"p":5,"t":"classic","n":6,"W":6,"H":6,"g":"003400400020600050030006040001001500","s":"123465456123612354534216245631361542"},
+{"y":2025,"r":"Grand final","k":4,"p":6,"t":"diag","n":6,"W":6,"H":6,"g":"025000400005500000000003200006000150","s":"125364463215534621612543251436346152"},
+{"y":2025,"r":"Grand final","k":5,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"000562000000000400002000000000461000","s":"134562246153523416652341315624461235","reg":"001111000121033322332224535444555544"},
+{"y":2025,"r":"Grand final","k":6,"p":8,"t":"classic","n":9,"W":9,"H":9,"g":"030000078400180003580600190250090000000801000000040031024008019700034006890000040","s":"132459678469187253587623194251396487943871562678245931324568719715934826896712345"},
+{"y":2025,"r":"Grand final","k":7,"p":9,"t":"classic","n":9,"W":9,"H":9,"g":"002060740040072018007005000001000020570000063020000400000800100210490070039050600","s":"152368749346972518897145236681534927574219863923687451765823194218496375439751682"},
+{"y":2025,"r":"Grand final","k":8,"p":12,"t":"irr","n":9,"W":9,"H":9,"g":"102050003009700080000000300090040810020000050054090060006000000060002400900080706","s":"182456973639714285718569324593647812427931658254893167376128549865372491941285736","reg":"000001111000023311444223311444423315466623335476625555776622555776628888777788888"},
+{"y":2025,"r":"Grand final","k":9,"p":13,"t":"diag","n":9,"W":9,"H":9,"g":"030200070086031904500008210010080005608000701400010080041800002802570130090006040","s":"134259678286731954579468213913687425628345791457912386741893562862574139395126847"},
+{"y":2016,"r":"Qualifier","k":0,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0020004132000400","s":"4123234132141432"},
+{"y":2016,"r":"Qualifier","k":1,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0302000000004030","s":"1342241331244231"},
+{"y":2016,"r":"Qualifier","k":2,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0004100002000030","s":"2314142332414132"},
+{"y":2016,"r":"Qualifier","k":3,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0200103000040000","s":"3241143223144123"},
+{"y":2016,"r":"Qualifier","k":4,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000010320005030200004030500043040000","s":"465312321465136254254136512643643521"},
+{"y":2016,"r":"Qualifier","k":5,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"600400000030000006200000040000003001","s":"635412421635354126216354142563563241"},
+{"y":2016,"r":"Qualifier","k":6,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"000000012340060050040060034610000000","s":"453126612345261453345261534612126534"},
+{"y":2016,"r":"Qualifier","k":7,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"000600000050000401003060020500104000","s":"531642642153265431413265326514154326"},
+{"y":2016,"r":"Qualifier","k":8,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"300070006070010050001203400009102300180040075004507800008706500020030090600020001","s":"345978126872614953961253487759182364186349275234567819418796532527431698693825741"},
+{"y":2016,"r":"Qualifier","k":9,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"003000020000100000002000010050000400","s":"653142324615145263462531216354531426","reg":"000012304112304122334152344152345555"},
+{"y":2016,"r":"Round 1","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"460001300002600003100004200005543126","s":"462351351642624513135264216435543126"},
+{"y":2016,"r":"Round 1","k":1,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000305005000040006600020000200301000","s":"216345435162142536653421564213321654"},
+{"y":2016,"r":"Round 1","k":2,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"000016000023000051120000340000650000","s":"234516516423463251125634342165651342"},
+{"y":2016,"r":"Round 1","k":3,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"001000030500400050050004003060000100","s":"521436634521416352352614143265265143"},
+{"y":2016,"r":"Round 1","k":4,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"100000020000003000000400000050000206","s":"162543324165543621651432216354435216","reg":"011122001222001324051344555344553334"},
+{"y":2016,"r":"Round 1","k":5,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"500000000240004000000300012000000006","s":"561432156243234615645321312564423156","reg":"001111011222000222333444333554555544"},
+{"y":2016,"r":"Round 1","k":6,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"807004002030050860020003005709000000040010030000000604400300070016020080500900103","s":"857164392934752861621893745769435218245618937183279654492381576316527489578946123"},
+{"y":2016,"r":"Round 2","k":0,"p":5,"t":"classic","n":9,"W":9,"H":9,"g":"184263900095400310076000048063000750052346100041785000039000000028000000417000002","s":"184263975295478316376591248863912754752346189941785623539827461628134597417659832"},
+{"y":2016,"r":"Round 2","k":1,"p":5,"t":"classic","n":9,"W":9,"H":9,"g":"090000020100000008200000007380020076740010059050397040020801060017409230003000900","s":"598176423176243598234985617389524176742618359651397842925831764817469235463752981"},
+{"y":2016,"r":"Round 2","k":2,"p":5,"t":"classic","n":9,"W":9,"H":9,"g":"596324700080000060070000090062419800057000000040850000030001000020000600918000052","s":"596324718481975263273186594362419875857632149149857326635241987724598631918763452"},
+{"y":2016,"r":"Round 2","k":3,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"003400500003040010020050100006006200","s":"213465564123345612621354132546456231"},
+{"y":2016,"r":"Round 2","k":4,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"000040000305000050020000106000050000","s":"513246642315361452425631136524254163"},
+{"y":2016,"r":"Round 2","k":5,"p":5,"t":"diag","n":6,"W":6,"H":6,"g":"000000500000460000320000206300053640","s":"614523532164461235325416246351153642"},
+{"y":2016,"r":"Round 2","k":6,"p":6,"t":"diag","n":6,"W":6,"H":6,"g":"030060204501400005000000000000000000","s":"135462264531423615651243342156516324"},
+{"y":2016,"r":"Round 3","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"100005020030003000000400040050500006","s":"134625625134463512251463346251512346"},
+{"y":2016,"r":"Round 3","k":1,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"100004020060003000000100040020200003","s":"136254524361613542452136341625265413"},
+{"y":2016,"r":"Round 3","k":2,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"120000003000004000000500000100000043","s":"126354253416314625642531435162561243","reg":"001112300112330012345522344552344455"},
+{"y":2016,"r":"Round 3","k":3,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"000630000000000000000000012000034000","s":"451632643125265413326541512364134256","reg":"000112030112034122334125344525344555"},
+{"y":2016,"r":"Round 3","k":4,"p":5,"t":"cons","n":6,"W":6,"H":6,"g":"000000060000005000000500000050000000","s":"513624264135135246642513426351351462","dots":[[2,8],[4,10],[5,11],[6,12],[8,14],[9,15],[10,16],[11,17],[13,19],[24,30],[27,33],[28,34],[29,35]]},
+{"y":2016,"r":"Round 3","k":5,"p":6,"t":"cons","n":6,"W":6,"H":6,"g":"000000000000060000000020000000000000","s":"514362623541462153135624346215251436","dots":[[2,3],[7,8],[9,10],[14,15],[20,21],[24,25],[27,28],[33,34],[0,6],[1,7],[2,8],[5,11],[8,14],[10,16],[17,23],[19,25],[20,26],[22,28],[23,29],[24,30],[25,31],[29,35]]},
+{"y":2016,"r":"Grand final","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"500006000050000400003000020003100064","s":"512346346152261435453621624513135264"},
+{"y":2016,"r":"Grand final","k":1,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000053000000000000001200034560002100","s":"216453543621425316361245134562652134"},
+{"y":2016,"r":"Grand final","k":2,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"300000020004005003000156000340031200","s":"354612126534615423243156562341431265"},
+{"y":2016,"r":"Grand final","k":3,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"120000430000004300002600000051000036","s":"126543435162614325352614263451541236"},
+{"y":2016,"r":"Grand final","k":4,"p":4,"t":"irr","n":6,"W":6,"H":6,"g":"000040000500013000024000000600000000","s":"136245461523613452524361352614245136","reg":"001111021331022344002334522534555544"},
+{"y":2016,"r":"Grand final","k":5,"p":6,"t":"diag","n":6,"W":6,"H":6,"g":"020000103000040000502000060000305000","s":"426351153246641523532614264135315462"},
+{"y":2016,"r":"Grand final","k":6,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"830000000200007610000008520000009430000000000012306780045601290078904360000000000","s":"831265974259437618764198523687519432493872156512346789345681297178924365926753841"},
+{"y":2016,"r":"Grand final","k":7,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"154870060869100000237000000940000000600000001000000023000000456000007892080062137","s":"154873269869125374237694518941236785623758941578419623792381456316547892485962137"},
+{"y":2016,"r":"Grand final","k":8,"p":9,"t":"scat","n":9,"W":9,"H":9,"g":"123456780876315900000000000009000000000000000000000300000000000004579812031298476","s":"123456789876315924652834197749123658987641235495782361218967543364579812531298476","reg":"111112220133322204133322044133320444155504446555078886550778886507778886077766666","grey":[[8,16,24,32,40,48,56,64,72]]},
+{"y":2016,"r":"Grand final","k":9,"p":11,"t":"knight","n":9,"W":9,"H":9,"g":"500142006040000050009000700600304001800090005700205009003000500050000020100653007","s":"587142396341967852269538714695384271812796435734215689973421568456879123128653947"},
+{"y":2016,"r":"Grand final","k":10,"p":10,"t":"king","n":9,"W":9,"H":9,"g":"000073642000002513000000789000000064100000005230000000456000000871500000923480000","s":"589173642647892513312654789795318264168247935234965871456721398871539426923486157"},
+{"y":2018,"r":"Round 1","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"140002020050003000000400060020000000","s":"145632326154413265652413564321231546"},
+{"y":2018,"r":"Round 1","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"100002020050003000000400000020006001","s":"165342324156413265652413531624246531"},
+{"y":2018,"r":"Round 1","k":2,"p":5,"t":"classic","n":6,"W":6,"H":6,"g":"100002020050003000000400050020400000","s":"135642624351543216261435356124412563"},
+{"y":2018,"r":"Round 1","k":3,"p":2,"t":"irr","n":6,"W":6,"H":6,"g":"030001210060001000000600040056300040","s":"634521215364561432452613143256326145","reg":"000111220133420135420135422335444555"},
+{"y":2018,"r":"Round 1","k":4,"p":3,"t":"irr","n":6,"W":6,"H":6,"g":"000001000020000300034000056000600000","s":"325461541623162345234516456132613254","reg":"000111200011222331422333445553444555"},
+{"y":2018,"r":"Round 1","k":5,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"060000005000000400000030000002000010","s":"564123325641132456651234413562246315","reg":"000111001112033222333224355544555444"},
+{"y":2018,"r":"Round 1","k":6,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"000000000100002300045000210000000000","s":"521436634125162354345612216543453261"},
+{"y":2018,"r":"Round 1","k":7,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"000000000100002300040000200000050000","s":"521436634125162354345612216543453261"},
+{"y":2018,"r":"Round 1","k":8,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"000000000100002300040000000050000000","s":"416532235146652314341625164253523461"},
+{"y":2018,"r":"Round 2","k":0,"p":8,"t":"sam","n":6,"W":9,"H":10,"g":"000000000005200000060030000050060000002000000000000100000050060000010040000001200000000000","s":"126354000345216000461532000253461000632145623514623154000254361000316542000461235000532416"},
+{"y":2018,"r":"Round 2","k":1,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"060020030705801204040070090030000020102000309070000010020050080307902605050040070","s":"861429537795831264243675891439518726182764359576293418624157983317982645958346172"},
+{"y":2018,"r":"Round 2","k":2,"p":7,"t":"classic","n":9,"W":9,"H":9,"g":"960000053800506001004307600031208760000010000400000005070000080005000100000452000","s":"967184253823596471154327698531248769786915342492763815279631584345879126618452937"},
+{"y":2018,"r":"Round 3","k":0,"p":8,"t":"samd","n":6,"W":9,"H":10,"g":"004000000000000000300000000400000000100000000023000000000400000000500006000600000000025600","s":"534612000216435000362541000451326000145263451623154362000416523000532146000641235000325614"},
+{"y":2018,"r":"Round 3","k":1,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"367000000150003490800000670000102080000638000020504000045000007031800059000000314","s":"367489125152763498894215673473192586519638742628574931945321867731846259286957314"},
+{"y":2018,"r":"Round 3","k":2,"p":7,"t":"classic","n":9,"W":9,"H":9,"g":"003000120080005003900006004001200780030050000800009000100002008050090070007500900","s":"563948127784125693912736854491263785236857419875419362149672538658394271327581946"},
+{"y":2018,"r":"Grand final","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000000400050010200006000030400500060","s":"152634463152315246246513631425524361"},
+{"y":2018,"r":"Grand final","k":1,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000000600030010200004000030400100020","s":"453612621534315246264153532461146325"},
+{"y":2018,"r":"Grand final","k":2,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"000000200060010200004000030400500020","s":"461532253164615243324615132456546321"},
+{"y":2018,"r":"Grand final","k":3,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"005000100300020040003005000410000000","s":"435261162354521643643125356412214536"},
+{"y":2018,"r":"Grand final","k":4,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"001000000200000030000004000000054300","s":"421563536241142635365124613452254316"},
+{"y":2018,"r":"Grand final","k":5,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"012340040050003200000000000000000000","s":"512346346152463215634521251463125634","reg":"000111022221032241033441335544355554"},
+{"y":2018,"r":"Grand final","k":6,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"001000000027009060006000823090234000000601000000895010642000300070100240000000600","s":"831526974427389165956417823195234786284671539763895412642758391579163248318942657"},
+{"y":2018,"r":"Grand final","k":7,"p":8,"t":"irr","n":9,"W":9,"H":9,"g":"260050031590000048000070000000060000701234506000080000000090000810000072350020019","s":"264958731597316248138472965923765184781234596645189327472691853819543672356827419","reg":"000111122000111122330122222330444555330444655333444655777778655778888666778888666"},
+{"y":2018,"r":"Grand final","k":8,"p":8,"t":"pal","n":9,"W":9,"H":9,"g":"002317490000000000000060007000000000000406000000000000600090000000000000089672500","s":"562317498847925316931864257416739825278456139395281674624593781753148962189672543","path":[23,22,21,30,31,32,33,34,25,16,15,14,13,12,11,20,19,28,37,46,55,64,65,66,57,48,49,58,59,60,61,70,79]},
+{"y":2018,"r":"Grand final","k":9,"p":9,"t":"non","n":9,"W":9,"H":9,"g":"000000000000090000005701800009203100050000060006405200004609700000070000000000000","s":"793842516148596372625731849479263185852917463316485297584629731261374958937158624"},
+{"y":2018,"r":"Grand final","k":10,"p":10,"t":"knight","n":9,"W":9,"H":9,"g":"200719008040000070701000600000305000000000000000908000007000803030000060100683004","s":"265719348348526971791834625976345182483271596512968437657492813834157269129683754"},
+{"y":2018,"r":"Grand final","k":11,"p":12,"t":"irr","n":9,"W":9,"H":9,"g":"000000075012300009045600000078900000000000000000002910000007350900004860380000000","s":"893421675712346589145679238678953124269518743534782916426897351951234867387165492","reg":"000012222030411112030411222033441152333345555637744558666774858677774858666678888"},
+{"y":0,"r":"Mock 1","st":"School round","k":0,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"3210000000014002","s":"3214142323414132"},
+{"y":0,"r":"Mock 1","st":"School round","k":1,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0003000001304001","s":"1243341221344321"},
+{"y":0,"r":"Mock 1","st":"School round","k":2,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"2030000001030000","s":"2431134241233214"},
+{"y":0,"r":"Mock 1","st":"School round","k":3,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"3000000220000004","s":"3241413224131324"},
+{"y":0,"r":"Mock 1","st":"School round","k":4,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"000400060010300001001500040160510030","s":"132456465312354621621543243165516234"},
+{"y":0,"r":"Mock 1","st":"School round","k":5,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"040030000054024000000000410260203000","s":"546132132654624315351426415263263541"},
+{"y":0,"r":"Mock 1","st":"School round","k":6,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"010600004030306000000000060015001020","s":"213654654132326541145263462315531426"},
+{"y":0,"r":"Mock 1","st":"School round","k":7,"p":5,"t":"classic","n":6,"W":6,"H":6,"g":"060005000030003004002000000010500003","s":"364125215436153264642351436512521643"},
+{"y":0,"r":"Mock 1","st":"School round","k":8,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"108492306000105000300060000000080400896024070032010689005903000060000008900000020","s":"178492356624135897359768214517689432896324175432517689285943761763251948941876523"},
+{"y":0,"r":"Mock 1","st":"School round","k":9,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"000040020300000000400001000102060030","s":"213546526314641253435621354162162435","reg":"000113011113002233222233555555444444"},
+{"y":0,"r":"Mock 2","st":"School round","k":0,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0430100000400000","s":"2431132431424213"},
+{"y":0,"r":"Mock 2","st":"School round","k":1,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0400001002300000","s":"1423231442313142"},
+{"y":0,"r":"Mock 2","st":"School round","k":2,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0001040000020200","s":"2341142341323214"},
+{"y":0,"r":"Mock 2","st":"School round","k":3,"p":1,"t":"classic","n":4,"W":4,"H":4,"g":"0000400000010204","s":"2143431234211234"},
+{"y":0,"r":"Mock 2","st":"School round","k":4,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"100000035420000005200046000500503000","s":"142653635421364215251346416532523164"},
+{"y":0,"r":"Mock 2","st":"School round","k":5,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"200004005200600000400010002030500000","s":"216354345261621543453612162435534126"},
+{"y":0,"r":"Mock 2","st":"School round","k":6,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"000060020000003020400500040000000401","s":"354162621345513624462513145236236451"},
+{"y":0,"r":"Mock 2","st":"School round","k":7,"p":5,"t":"classic","n":6,"W":6,"H":6,"g":"060040000005000000041060304000000020","s":"563241412635635412241563324156156324"},
+{"y":0,"r":"Mock 2","st":"School round","k":8,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"300009040069105308007000560720040010000000006006900700070002034602087000800000000","s":"385769241469125378217834569728546913193278456546913782971652834632487195854391627"},
+{"y":0,"r":"Mock 2","st":"School round","k":9,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"004030000000503006005000000000000100","s":"614235362541523416145362451623236154","reg":"222111002311002331042335044435445555"},
+{"y":0,"r":"Mock 3","st":"Round 1","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"014520025000000040060103030000000030","s":"314526625314153642462153231465546231"},
+{"y":0,"r":"Mock 3","st":"Round 1","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"002000000023520040000100004600006030","s":"342561615423521346463152234615156234"},
+{"y":0,"r":"Mock 3","st":"Round 1","k":2,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"001006300050040000000300400001025000","s":"251436364152643215512364436521125643"},
+{"y":0,"r":"Mock 3","st":"Round 1","k":3,"p":4,"t":"irr","n":6,"W":6,"H":6,"g":"100300040500010600000400000030500060","s":"125346346521413652652413264135531264","reg":"000111200331220311224335244435445555"},
+{"y":0,"r":"Mock 3","st":"Round 1","k":4,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"000600050040002000600200063000001000","s":"314625256143132456645231463512521364","reg":"200133240133240113240113240555244555"},
+{"y":0,"r":"Mock 3","st":"Round 1","k":5,"p":6,"t":"diag","n":6,"W":6,"H":6,"g":"006401000000000000053200040000002000","s":"526431134625261543453216345162612354"},
+{"y":0,"r":"Mock 3","st":"Round 1","k":6,"p":7,"t":"classic","n":9,"W":9,"H":9,"g":"007501600589600002146200700000709000030002900072050004700000251001920070260000030","s":"327591648589647312146238795614789523835412967972356184793864251451923876268175439"},
+{"y":0,"r":"Mock 3","st":"Round 1","k":7,"p":9,"t":"classic","n":9,"W":9,"H":9,"g":"308060510009000000150207008030040780002008000080000000500700136000010200790620050","s":"378964512249851673156237948635142789912378465487596321524789136863415297791623854"},
+{"y":0,"r":"Mock 5","st":"Round 3","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"004320120050460000005000001600000010","s":"654321123456462135315264531642246513"},
+{"y":0,"r":"Mock 5","st":"Round 3","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"005040306000003005000300200000000502","s":"125643346251463125512364251436634512"},
+{"y":0,"r":"Mock 5","st":"Round 3","k":2,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"000600004500030061000003060000005000","s":"253614614532532461146253461325325146"},
+{"y":0,"r":"Mock 5","st":"Round 3","k":3,"p":2,"t":"irr","n":6,"W":6,"H":6,"g":"130604000000060500040000002003050000","s":"135624524361361542246135612453453216","reg":"222211022113000133005153455553444443"},
+{"y":0,"r":"Mock 5","st":"Round 3","k":4,"p":3,"t":"irr","n":6,"W":6,"H":6,"g":"100000506000000500023000000005050004","s":"145236516423361542423651234165652314","reg":"000001220331243311243311244455245555"},
+{"y":0,"r":"Mock 5","st":"Round 3","k":5,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"000000005000500400000100050006040200","s":"324561215634563412436125152346641253","reg":"000011203311203331224431244455245555"},
+{"y":0,"r":"Mock 5","st":"Round 3","k":6,"p":3,"t":"diag","n":6,"W":6,"H":6,"g":"000016015400000000000600300000500060","s":"234516615432463125152643346251521364"},
+{"y":0,"r":"Mock 5","st":"Round 3","k":7,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"000016500300040100000000020000006000","s":"432516561342243165615234124653356421"},
+{"y":0,"r":"Mock 5","st":"Round 3","k":8,"p":5,"t":"diag","n":6,"W":6,"H":6,"g":"000006004000000301600002000000010000","s":"325146164523542361631452253614416235"},
+{"y":0,"r":"Mock 4","st":"Round 2","k":0,"p":14,"t":"sam","n":6,"W":9,"H":10,"g":"300000000402060000001004000000630000000002006200010002000000651000000000000000000000503000","s":"316245000452163000631524000524631000163452316245316542000234651000165423000641235000523164"},
+{"y":0,"r":"Mock 4","st":"Round 2","k":1,"p":15,"t":"sam","n":6,"W":9,"H":10,"g":"563000000000000000402000000006003000000000600000100000000000020000004000000006200000010005","s":"563214000241536000432651000156423000615342651324165342000631524000524136000456213000213465"},
+{"y":0,"r":"Mock 4","st":"Round 2","k":2,"p":6,"t":"classic","n":9,"W":9,"H":9,"g":"724000000308000710000300000060704390100000870000003021000001400003086100010900006","s":"724158963358649712691372548862714395139265874547893621986521437273486159415937286"},
+{"y":0,"r":"Mock 4","st":"Round 2","k":3,"p":9,"t":"classic","n":9,"W":9,"H":9,"g":"901000000000000758007000090000650184000008060060000300543280000820030000009040000","s":"981475236634192758257863491392657184475318962168924375543289617826731549719546823"},
+{"y":0,"r":"Mock 6","st":"Round 1","k":0,"p":2,"t":"classic","n":6,"W":6,"H":6,"g":"003001060420400100020005000000500000","s":"243561165423456132321645612354534216"},
+{"y":0,"r":"Mock 6","st":"Round 1","k":1,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"001300000040000000200504050000010002","s":"461325523146145263236514652431314652"},
+{"y":0,"r":"Mock 6","st":"Round 1","k":2,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"000004001000036000000010000340002000","s":"263154451236136425524613615342342561"},
+{"y":0,"r":"Mock 6","st":"Round 1","k":3,"p":5,"t":"cons","n":6,"W":6,"H":6,"g":"002000000020020000000030000000000000","s":"162453435621321564546132254316613245","dots":[[3,4],[6,7],[6,12],[7,13],[8,9],[9,15],[10,11],[12,13],[13,14],[15,16],[18,19],[19,25],[22,23],[25,26],[26,27],[26,32],[27,33],[29,35],[32,33],[34,35]]},
+{"y":0,"r":"Mock 6","st":"Round 1","k":4,"p":5,"t":"diag","n":6,"W":6,"H":6,"g":"000000050000000054000002060003000500","s":"236415451326623154514632165243342561"},
+{"y":0,"r":"Mock 6","st":"Round 1","k":5,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"020000001000000000015000004006000400","s":"623541531264146352415623254136362415","reg":"003331003311003211444251422255442555"},
+{"y":0,"r":"Mock 6","st":"Round 1","k":6,"p":8,"t":"classic","n":9,"W":9,"H":9,"g":"000109420020005970000260308000001000300607080006000002205000040049508207600000001","s":"863179425421385976957264318784921653392657184516843792235716849149538267678492531"},
+{"y":0,"r":"Mock 6","st":"Round 1","k":7,"p":11,"t":"classic","n":9,"W":9,"H":9,"g":"007040060000000570038500002309007400006031700400000000000063020100900007000005800","s":"597142368241386579638579142319257486826431795475698213754863921183924657962715834"},
+{"y":0,"r":"Mock 8","st":"Round 3","k":0,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"003040001600000003600000005000400020","s":"263541541632154263632154325416416325"},
+{"y":0,"r":"Mock 8","st":"Round 3","k":1,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"003001400000301000000200000000005400","s":"253641416352321564564213642135135426"},
+{"y":0,"r":"Mock 8","st":"Round 3","k":2,"p":4,"t":"irr","n":6,"W":6,"H":6,"g":"000000200000510003100020000400003000","s":"346215261354512643134526625431453162","reg":"000111020151022155442355442335442333"},
+{"y":0,"r":"Mock 8","st":"Round 3","k":3,"p":5,"t":"irr","n":6,"W":6,"H":6,"g":"001020400500000000000400000000000300","s":"351624432561564213126435243156615342","reg":"200011200111220351243355243335444455"},
+{"y":0,"r":"Mock 8","st":"Round 3","k":4,"p":4,"t":"diag","n":6,"W":6,"H":6,"g":"010000000000000000004630102500000000","s":"213465456312361254524631132546645123"},
+{"y":0,"r":"Mock 8","st":"Round 3","k":5,"p":5,"t":"diag","n":6,"W":6,"H":6,"g":"000010540000000000630000000000000300","s":"326514541236415623632145253461164352"},
+{"y":0,"r":"Mock 8","st":"Round 3","k":6,"p":5,"t":"cons","n":6,"W":6,"H":6,"g":"000100005000000000000001000000000000","s":"643152215346136524524631362415451263","dots":[[1,2],[4,10],[6,7],[6,12],[8,14],[9,10],[13,19],[14,15],[15,21],[16,22],[24,30],[25,31],[26,32],[30,31],[32,33]]},
+{"y":0,"r":"Mock 8","st":"Round 3","k":7,"p":6,"t":"cons","n":6,"W":6,"H":6,"g":"003000000000000000000000000000060000","s":"623514145326416253532461351642264135","dots":[[1,2],[4,10],[7,8],[8,14],[9,10],[9,15],[12,18],[16,22],[19,20],[20,26],[23,29],[24,30],[25,31],[28,34]]},
+{"y":0,"r":"Mock 7","st":"Round 2","k":0,"p":15,"t":"samd","n":6,"W":9,"H":10,"g":"000000000000100000005002000000000000010020005200060200000400001000002000000000000000106000","s":"351246000642153000165432000423615000516324165234561234000435621000612453000243516000156342"},
+{"y":0,"r":"Mock 7","st":"Round 2","k":1,"p":15,"t":"sam","n":6,"W":9,"H":10,"g":"000000000000012000500000000060004000001000620003000000000030000000006400000000000000100005","s":"216453000345612000534126000162534000621345621453261543000432156000516432000653214000124365"},
+{"y":0,"r":"Mock 7","st":"Round 2","k":2,"p":9,"t":"diag","n":9,"W":9,"H":9,"g":"000060705709400060000080000408000000237691850900804006000000030003010008000008090","s":"342169785789453162651287349468572913237691854915834276894725631573916428126348597"},
+{"y":0,"r":"Mock 7","st":"Round 2","k":3,"p":10,"t":"classic","n":9,"W":9,"H":9,"g":"050263040000000000006407090300020105090001000200000709070040020030900000000700600","s":"759263841423198576816457392347829165598671234261534789175346928632985417984712653"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":0,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"046000000500000000300042001000004601","s":"546213123564412356365142631425254631"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":1,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"020050060004000010630200000000004000","s":"423156165324542613631245256431314562"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":2,"p":5,"t":"classic","n":6,"W":6,"H":6,"g":"000300200000003005400002000004000600","s":"654321231546123465465132316254542613"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":3,"p":6,"t":"diag","n":6,"W":6,"H":6,"g":"050000030020060000000100010000040000","s":"251634436521164352325146512463643215"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":4,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"000000000000500000000300600040014050","s":"245163153624526431462315631542314256","reg":"001111000311440333422223455223445555"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":5,"p":8,"t":"classic","n":9,"W":9,"H":9,"g":"700000003000620500860350009000180000050900000900573010590000360000000701038000900","s":"725491683319628574864357129473186295651942837982573416597214368246839751138765942"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":6,"p":9,"t":"classic","n":9,"W":9,"H":9,"g":"410000002000070000000000305809500100054006000103000000000095200600040010540702006","s":"416359782935278461287461395869524173754136829123987654371695248692843517548712936"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":7,"p":10,"t":"knight","n":9,"W":9,"H":9,"g":"008500000600700008001690700500007000000200005100000000010000409070020001009050000","s":"728514936694732518351698742532167894987243165146985273215376489873429651469851327"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":8,"p":11,"t":"pal","n":9,"W":9,"H":9,"g":"020000300086270004900500000000700020000000009000900000030806700800351000050007060","s":"725184396386279514914563278193748625578612439642935187439826751867351942251497863","path":[3,4,13,14,15,24,25,34,35,44,53,52,51]},
+{"y":0,"r":"Mock 9","st":"Grand final","k":9,"p":12,"t":"irr","n":9,"W":9,"H":9,"g":"000070860009000000090080700080005070000006007010309580000938000607200000100500200","s":"925174863869752314493681725381495672534826197712349586276938451657213948148567239","reg":"000001222001111422031114452031444552333444522336655577366655778367777788666888888"},
+{"y":0,"r":"Mock 9","st":"Grand final","k":10,"p":13,"t":"extra","n":9,"W":9,"H":9,"g":"000250000600080020300000000210004003000970100000000000002090700003020608851007004","s":"198253467647189325325746819219864573534972186786315942462598731973421658851637294","grey":[[8,14,25,33,38,48,55,67,72]]},
+{"y":0,"r":"Mock 10","st":"Grand final","k":0,"p":3,"t":"classic","n":6,"W":6,"H":6,"g":"000400050000026010000050304000000000","s":"631425452631526314143256314562265143"},
+{"y":0,"r":"Mock 10","st":"Grand final","k":1,"p":4,"t":"classic","n":6,"W":6,"H":6,"g":"400050020000000100005000000401006000","s":"461253523614634125215346352461146532"},
+{"y":0,"r":"Mock 10","st":"Grand final","k":2,"p":5,"t":"classic","n":6,"W":6,"H":6,"g":"000030600000000000100400003005020060","s":"214536635142342651156423463215521364"},
+{"y":0,"r":"Mock 10","st":"Grand final","k":3,"p":6,"t":"diag","n":6,"W":6,"H":6,"g":"010000000605000060000000000040020000","s":"516432234615142563653124365241421356"},
+{"y":0,"r":"Mock 10","st":"Grand final","k":4,"p":6,"t":"irr","n":6,"W":6,"H":6,"g":"000000000000000600010000000054020100","s":"643215132546354621516432261354425163","reg":"001111400311403333402235442255422555"},
+{"y":0,"r":"Mock 10","st":"Grand final","k":5,"p":8,"t":"classic","n":9,"W":9,"H":9,"g":"708600400001000300020103000000007004000280600004000703009060070260050009000002040","s":"738629415941875362526143987612937854375284691894516723459361278267458139183792546"},
+{"y":0,"r":"Mock 10","st":"Grand final","k":6,"p":9,"t":"classic","n":9,"W":9,"H":9,"g":"500000240000450008080002006000000000012007000978036000090000051060008902000000000","s":"539861247726459318184372596653214789412987635978536124897623451365148972241795863"},
+{"y":0,"r":"Mock 10","st":"Grand final","k":7,"p":10,"t":"king","n":9,"W":9,"H":9,"g":"704000090860701005500000000001004300007060001045000082000000000009020074006500008","s":"714235896863791425592486713281954367937862541645317982178643259359128674426579138"},
+{"y":0,"r":"Mock 10","st":"Grand final","k":8,"p":10,"t":"non","n":9,"W":9,"H":9,"g":"000000000800050009600410000100000035002000901030000080500000020000000090000000070","s":"351926847824753619697418352169284735482537961735169284573691428248375196916842573"},
+{"y":0,"r":"Mock 10","st":"Grand final","k":9,"p":11,"t":"scat","n":9,"W":9,"H":9,"g":"090080020070826050600057004000070036005000000563009700700008000087000045000005000","s":"196483527371826459612357894948572136825734961563149782754298613287961345439615278","reg":"022211111402223331440223331444023331644405551688870555688877055688877705666667770","grey":[[0,10,20,30,40,50,60,70,80]]},
+{"y":0,"r":"Mock 10","st":"Grand final","k":10,"p":12,"t":"cons","n":9,"W":9,"H":9,"g":"036700000000060000000000000000000001000000000000000005000007000102000003000000000","s":"836725149924163758715984236257439681469851372381276495593617824172548963648392517","dots":[[0,9],[1,10],[2,3],[7,16],[8,17],[10,19],[11,20],[14,23],[21,22],[24,25],[28,37],[30,31],[34,43],[35,44],[36,45],[38,39],[42,51],[46,55],[47,48],[49,50],[50,59],[53,62],[56,65],[57,66],[59,60],[59,68],[60,69],[62,71],[66,67],[68,69]]},
+{"y":0,"r":"Mock 10","st":"Grand final","k":11,"p":15,"t":"irr","n":9,"W":9,"H":9,"g":"002904008008500702089003050010400000000040000000805000003090000000206409040000000","s":"562974318438561792789123654617489523325648971294835167153792846871256439946317285","reg":"000111222001111222000011222333335555333455445634444455667774788667777788666688888"}];
+/* ---------- Words: every text is written as L(English, Polish) ---------- */
+let LANG='en';
+const L=(a,b)=>LANG==='pl'?b:a;
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const plural=(n,a,b,c)=>n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+L(' and ',' i ')+a[a.length-1];
+const either=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+L(' or ',' lub ')+a[a.length-1];
+const pts=n=>n+' '+L(n===1?'point':'points',plural(n,'punkt','punkty','punktów'));
+const RND={'Qualifier':'Eliminacje','Round 1':'Runda 1','Round 2':'Runda 2','Round 3':'Runda 3','Grand final':'Wielki finał'},rnd=r=>r.startsWith('Mock')?L(r,r.replace('Mock','Próbny')):L(r,RND[r]||r);
+RND['School round']='Etap szkolny';
+const pname=p=>p.y?p.y+' '+rnd(p.r):L('Mock exam','Egzamin próbny')+' '+p.r.slice(5);
+// A row, column, box and so on, as it reads after "in" and after "the rest of"
+const num=u=>u.name.match(/\d+/)?.[0];
+const inU=u=>LANG==='en'?(u.t==='diagonal'?'on ':'in ')+u.name:{box:'w tym bloku',shape:'w tym obszarze',diagonal:'na tej przekątnej',shaded:'w szarych polach',row:num(u)?'w wierszu '+num(u):'w tym wierszu',column:num(u)?'w kolumnie '+num(u):'w tej kolumnie'}[u.t];
+const restU=u=>LANG==='en'?'in the rest of '+u.name:'w reszcie '+{box:'tego bloku',shape:'tego obszaru',diagonal:'tej przekątnej',shaded:'szarych pól',row:num(u)?'wiersza '+num(u):'tego wiersza',column:num(u)?'kolumny '+num(u):'tej kolumny'}[u.t];
+/* ---------- Puzzle types: name and rule in both languages ---------- */
+const TY={classic6:['Classic 6 × 6','Klasyczne 6 × 6','Every row, column and box has each number once.','W każdym wierszu, kolumnie i bloku każda cyfra jest raz.'],
+classic9:['Classic 9 × 9','Klasyczne 9 × 9','Every row, column and box has 1 to 9 once.','W każdym wierszu, kolumnie i bloku cyfry od 1 do 9 są po jednym razie.'],
+irr6:['Irregular 6 × 6','Nieregularne 6 × 6','Shapes take the place of boxes. Every row, column and shape has each number once.','Zamiast bloków są obszary. W każdym wierszu, kolumnie i obszarze każda cyfra jest raz.'],
+irr9:['Irregular 9 × 9','Nieregularne 9 × 9','Shapes take the place of boxes. Every row, column and shape has 1 to 9 once.','Zamiast bloków są obszary. W każdym wierszu, kolumnie i obszarze cyfry od 1 do 9 są po jednym razie.'],
+diag6:['Diagonal 6 × 6','Diagonalne 6 × 6','Classic rules, and both dotted diagonals also have each number once.','Zasady klasyczne, a na obu przekątnych każda cyfra też jest raz.'],
+diag9:['Diagonal 9 × 9','Diagonalne 9 × 9','Classic rules, and both dotted diagonals also have 1 to 9 once.','Zasady klasyczne, a na obu przekątnych cyfry od 1 do 9 też są po jednym razie.'],
+samd6:['Diagonal samurai','Samuraj diagonalny','Two 6 by 6 grids share one box. In each grid, both dotted diagonals also have each number once.','Dwa diagramy 6 × 6 mają wspólny blok. W każdym diagramie na obu przekątnych każda cyfra też jest raz.'],
+sam6:['Mini samurai','Mini samuraj','Two 6 by 6 grids share one box. Each grid follows the classic rules.','Dwa diagramy 6 × 6 mają wspólny blok. W każdym obowiązują zasady klasyczne.'],
+extra9:['Extra region','Extra region','Classic rules, and each group of nine shaded squares also has 1 to 9 once.','Zasady klasyczne, a w każdej grupie dziewięciu szarych pól cyfry od 1 do 9 też są po jednym razie.'],
+scat9:['Scattered','Rozrzucone','Like irregular, but one region is scattered: the nine grey squares also have 1 to 9 once.','Jak nieregularne, ale jeden obszar jest rozrzucony: w dziewięciu szarych polach cyfry od 1 do 9 też są po jednym razie.'],
+king9:['No touch','Bezstykowe','Classic rules, and equal numbers never touch, not even at a corner.','Zasady klasyczne, a takie same cyfry nie mogą stykać się rogami.'],
+knight9:['Anti-knight','Antykonikowe','Classic rules, and equal numbers are never a chess knight’s move apart: two squares one way, then one to the side.','Zasady klasyczne, a takie same cyfry nie mogą być oddalone o ruch konika szachowego: dwa pola prosto i jedno w bok.'],
+cons6:['In order 6 × 6','Po kolei 6 × 6','Classic rules. A dot joins two numbers that are in order, like 3 and 4. Every such pair has a dot.','Zasady klasyczne. Kropka łączy dwie kolejne cyfry, na przykład 3 i 4. Każda taka para ma kropkę.'],
+cons9:['In order 9 × 9','Po kolei 9 × 9','Classic rules. A dot joins two numbers that are in order, like 3 and 4. Every such pair has a dot.','Zasady klasyczne. Kropka łączy dwie kolejne cyfry, na przykład 3 i 4. Każda taka para ma kropkę.'],
+non9:['Not in order','Nie po kolei','Classic rules. Touching squares never hold numbers in order, like 3 and 4.','Zasady klasyczne. W sąsiednich polach nie mogą być kolejne cyfry, na przykład 3 i 4.'],
+pal9:['Palindrome','Palindromiczne','Classic rules. Numbers on the line read the same from both ends.','Zasady klasyczne. Cyfry na linii czyta się tak samo z obu stron.']};
+const tn=k=>TY[k][LANG==='pl'?1:0],rule=k=>TY[k][LANG==='pl'?3:2];
+const keyOf=d=>d.t+(d.n===4?6:d.n),B={};
+const PB=q=>B[q]=B[q]||build(PZ[q]),digits=q=>[...PZ[q].g].map(Number);
+// The papers, in order. Mock exams have year 0.
+const PAPERS=[];PZ.forEach((q,i)=>{let p=PAPERS.find(p=>p.y===q.y&&p.r===q.r);if(!p)PAPERS.push(p={y:q.y,r:q.r,st:q.st,q:[]});p.q.push(i)});
+PAPERS.forEach(p=>p.pts=p.q.reduce((a,i)=>a+PZ[i].p,0));
+const TRICK={last:()=>L('Last one missing','Ostatnia brakująca'),spot:()=>L('Scanning','Skanowanie'),only:()=>L('Only one fits','Pasuje tylko jedna'),smart:()=>L('Smart crossing out','Sprytne skreślanie')};
+/* ---------- Explaining a step in words ---------- */
+function viaText(e){
+  const m=vals(e.m),v=m[0],U=e.u&&cap(inU(e.u)),u=e.u&&inU(e.u);
+  if(e.k==='locked')return L(`${U}, ${v} fits only in the yellow squares. They are all ${inU(e.w)}, so cross out ${v} ${restU(e.w)}.`,`${U} cyfra ${v} pasuje tylko do żółtych pól. Wszystkie są ${inU(e.w)}, więc skreśl ${v} ${restU(e.w)}.`);
+  if(e.k==='seen')return L(`${U}, ${v} must be in a yellow square. The crossed squares are blocked by every one of them, so none can be ${v}.`,`${U} cyfra ${v} musi być w żółtym polu. Każde z nich blokuje skreślone pola, więc nie ma tam ${v}.`);
+  if(e.k==='pair')return L(`The two yellow squares can only be ${list(m)}. So no other square ${u} can be ${either(m)}.`,`W dwóch żółtych polach mogą być tylko ${list(m)}. Skreśl więc te cyfry w innych polach ${u}.`);
+  if(e.k==='triple')return L(`The three yellow squares share only ${list(m)}. So no other square ${u} can use them.`,`Trzy żółte pola mają razem tylko cyfry ${list(m)}. Skreśl więc te cyfry w innych polach ${u}.`);
+  if(e.k==='hidden')return L(`${U}, ${list(m)} fit only in the two yellow squares. So no other number goes there.`,`${U} cyfry ${list(m)} pasują tylko do dwóch żółtych pól. Nie ma tam miejsca na inne cyfry.`);
+  if(e.k==='wing')return L(`In two lines, ${v} fits only in the yellow squares, and they make a rectangle. So cross out ${v} in the lines that cross them.`,`W dwóch liniach cyfra ${v} pasuje tylko do żółtych pól, a one tworzą prostokąt. Skreśl więc ${v} w liniach, które je przecinają.`);
+  if(e.k==='try')return L(`What if the yellow square were ${v}? Then another square would have no number left. So cross out ${v}.`,`A gdyby w żółtym polu była ${v}? Wtedy zabrakłoby cyfry dla innego pola. Skreśl więc ${v}.`);
+  const w=either(m);
+  return e.t==='eq'?L(`These squares match on the line. The yellow one can only be ${w}, so its partner is the same.`,`Te pola na linii są takie same. W żółtym może być tylko ${w}, więc w drugim też.`):e.t==='cons'?L(`A dot joins these squares. The yellow one can only be ${w}, so that limits its neighbour.`,`Te pola łączy kropka. W żółtym może być tylko ${w}, a to ogranicza sąsiada.`):L(`These squares touch. The yellow one can only be ${w}, so that limits its neighbour.`,`Te pola sąsiadują. W żółtym może być tylko ${w}, a to ogranicza sąsiada.`);
+}
+function reason(s){
+  if(s.k==='last')return L(`${s.v} is the last one missing ${inU(s.u)}.`,`${s.v} to ostatnia brakująca cyfra ${inU(s.u)}.`);
+  if(s.k==='spot')return L(`This is the only spot for ${s.v} ${inU(s.u)}.`,`To jedyne miejsce na ${s.v} ${inU(s.u)}.`);
+  return L(`Only ${s.v} fits here. Everything else is crossed out.`,`Pasuje tu tylko ${s.v}. Wszystkie inne cyfry są skreślone.`);
+}
+// Spoken lines. Each one is recorded once per language, and longer sentences are built from pieces, such as a number and a place.
+const SP={look:v=>L(`We look for ${v}`,`Szukamy ${v}`),spot:v=>L(`This is the only spot for ${v}`,`To jedyne miejsce na ${v}`),last:v=>L(`${v} is the last one missing`,`${v} to ostatnia brakująca cyfra`),only:v=>L(`Only ${v} fits here. Everything else is crossed out.`,`Pasuje tu tylko ${v}. Wszystkie inne cyfry są skreślone.`),
+block:v=>L(`The red squares block the crossed squares for ${v}.`,`Czerwone pola blokują ${v} w skreślonych polach.`),noblock:v=>L(`So ${v} cannot go in the crossed squares.`,`Dlatego ${v} nie pasuje do skreślonych pól.`),
+locked:v=>L(`${v} fits only in the yellow squares, and they are all in one line. So cross out ${v} in the other squares.`,`Cyfra ${v} pasuje tylko do żółtych pól, a one leżą w jednej linii. Skreśl więc ${v} w pozostałych polach.`),seen:v=>L(`${v} must be in a yellow square. So it cannot go in the crossed squares.`,`Cyfra ${v} musi być w żółtym polu. Dlatego nie pasuje do skreślonych pól.`),
+try:v=>L(`What if the yellow square were ${v}? Then another square would have no number left. So cross out ${v}.`,`A gdyby w żółtym polu była ${v}? Wtedy zabrakłoby cyfry dla innego pola. Skreśl więc ${v}.`),
+tap:v=>L(`Your turn. Tap the square for ${v} in the glowing squares.`,`Twoja kolej. Dotknij pola dla ${v} wśród żółtych pól.`),tap1:v=>L(`Your turn. One square can only be ${v}. Tap it.`,`Twoja kolej. W jednym polu może być tylko ${v}. Dotknij go.`),clash:v=>L(`There is already a ${v}`,`Cyfra ${v} już jest`)};
+const SAY={pair:()=>L('The two yellow squares make a pair. Cross out their numbers in the other squares.','Dwa żółte pola tworzą parę. Skreśl ich cyfry w pozostałych polach.'),triple:()=>L('The three yellow squares share three numbers. Cross them out in the other squares.','Trzy żółte pola dzielą trzy cyfry. Skreśl je w pozostałych polach.'),hidden:()=>L('Two numbers fit only in the yellow squares. So nothing else goes there.','Dwie cyfry pasują tylko do żółtych pól. Nie ma tam miejsca na inne.'),wing:()=>L('The yellow squares make a rectangle. Cross out this number in the lines that cross them.','Żółte pola tworzą prostokąt. Skreśl tę cyfrę w liniach, które je przecinają.'),
+linkeq:()=>L('These squares match on the line, so they hold the same number.','Te pola na linii są takie same.'),linkcons:()=>L('A dot joins these squares. That limits the neighbour.','Te pola łączy kropka. To ogranicza sąsiada.'),linknon:()=>L('These squares touch. That limits the neighbour.','Te pola sąsiadują. To ogranicza sąsiada.'),
+test:()=>L('We test one square. Which numbers can go in it?','Sprawdzamy jedno pole. Jakie cyfry tu pasują?'),red:()=>L('The red numbers cross out other choices.','Czerwone cyfry skreślają inne możliwości.'),before:()=>L('The steps before crossed out the other choices.','Poprzednie kroki skreśliły inne możliwości.'),
+knight:()=>L('Remember the knight’s moves.','Pamiętaj o ruchach konika.'),king:()=>L('Check the corners too.','Sprawdź też rogi.'),non:()=>L('Touching numbers cannot be in order.','Sąsiednie cyfry nie mogą być kolejne.'),dots:()=>L('Check the dots too.','Sprawdź też kropki.'),
+yes:()=>L('Yes!','Tak!'),no:()=>L('Not that one. Follow the rows and columns, and check the rule.','To nie to pole. Prześledź wiersze i kolumny i sprawdź zasadę.'),no2:()=>L('Not quite. Think once more.','Jeszcze nie. Pomyśl jeszcze raz.'),
+where1:()=>L('Look here, but cross out first. Find a locked number or a pair.','Spójrz tutaj, ale najpierw skreślaj. Znajdź zablokowaną cyfrę albo parę.'),where2:()=>L('Look at the glowing squares. One number has only one spot there.','Spójrz na podświetlone pola. Jedna cyfra ma tam tylko jedno miejsce.'),where3:()=>L('The glowing lines cross at one square. Test it.','Podświetlone linie krzyżują się w jednym polu. Sprawdź je.'),
+fit1:()=>L('Only one number fits in your yellow square. Which one?','W żółtym polu pasuje tylko jedna cyfra. Która?'),fit2:()=>L('Two numbers still fit. Write both as notes.','Pasują jeszcze dwie cyfry. Zapisz obie jako notatki.'),fit3:()=>L('Many numbers still fit. Try another square first.','Pasuje jeszcze wiele cyfr. Najpierw sprawdź inne pole.'),
+marks:()=>L('Done! Look for single notes, pairs and locked numbers.','Gotowe! Szukaj pojedynczych notatek, par i zablokowanych cyfr.'),wrong:()=>L('That is not the answer yet. Look for proof first.','To jeszcze nie ta cyfra. Najpierw poszukaj dowodu.'),aking:()=>L('at a corner','przy rogu'),aknight:()=>L('a knight’s move away','o ruch konika stąd'),
+ceq:()=>L('Its partner on the line must be equal.','W parze na linii musi być ta sama cyfra.'),ccons:()=>L('Look at the dot. The numbers must be in order.','Spójrz na kropkę. Cyfry muszą być kolejne.'),cnon:()=>L('These two numbers are in order, so they cannot touch.','To kolejne cyfry, więc nie mogą sąsiadować.'),
+write:()=>L('Now write it yourself.','Teraz wpisz ją samodzielnie.'),win:()=>L('Well done, Sara! You solved it!','Brawo, Sara! Zadanie rozwiązane!'),luck:()=>L('Good luck, Sara! A wrong number costs all the points, so check your work.','Powodzenia, Sara! Zła cyfra zabiera wszystkie punkty, więc sprawdzaj odpowiedzi.'),plan:()=>L('This is your road to the championship, Sara. Do a little every day!','To jest twoja droga do mistrzostw, Sara. Ćwicz codziennie po trochu!'),dayend:()=>L('What a championship day! Well done, Sara!','Co za dzień mistrzostw! Brawo, Sara!'),done:()=>L('Your exam is finished. Look at your score, and practise the puzzles you missed.','Egzamin skończony. Zobacz wynik i poćwicz zadania, które się nie udały.')};
+const sayVia=e=>SP[e.k]?SP[e.k](vals(e.m)[0]):SAY[e.k==='link'?'link'+e.t:e.k]();
+const sayWhy=s=>s.k==='only'?[SP.only(s.v)]:[SP[s.k](s.v),inU(s.u)];
+// A walk through one step: where to look, each crossing-out, what blocks the rest, the answer
+function walk(P,g,s){
+  const F=[],c=marks(P,g),shot=()=>{const o={};for(const i of P.cells)if(!g[i])o[i]=vals(c[i]);return o};
+  F.push({t:s.u?L(`We look for ${s.v} ${inU(s.u)}.`,`Szukamy ${s.v} ${inU(s.u)}.`):L('We test one square. Which numbers can go in it?','Sprawdzamy jedno pole. Jakie cyfry tu pasują?'),hi:s.u?s.u.cells:[s.i],say:s.u?[SP.look(s.v),inU(s.u)]:[SAY.test()]});
+  for(const e of s.via){const n=shot(),near=new Set([...e.cells,...e.out.map(x=>x[0]),...(e.u?e.u.cells:[])]),notes={};near.forEach(i=>{if(n[i])notes[i]=n[i]});
+    F.push({t:viaText(e),say:[sayVia(e)],hi:e.cells,x:e.out.map(x=>x[0]),notes});apply(c,e)}
+  const sp=P.d.t==='knight'&&s.x.some(i=>P.kn[i].some(j=>g[j]===s.v))?L(' Remember the knight’s moves.',' Pamiętaj o ruchach konika.'):P.d.t==='king'&&s.x.some(i=>P.kn[i].some(j=>g[j]===s.v))?L(' Check the corners too.',' Sprawdź też rogi.'):P.d.t==='non'?L(' Touching numbers cannot be in order.',' Sąsiednie cyfry nie mogą być kolejne.'):P.d.t==='cons'?L(' Check the dots too.',' Sprawdź też kropki.'):'';
+  const sv=!sp?[]:[SAY[P.d.t==='cons'?'dots':P.d.t]()];
+  if(s.k==='spot'&&s.x.length)F.push({t:s.hot.length?L(`The red squares block the crossed squares for ${s.v}.`,`Czerwone pola blokują ${s.v} w skreślonych polach.`)+sp:L(`So ${s.v} cannot go in the crossed squares.`,`Dlatego ${s.v} nie pasuje do skreślonych pól.`),hi:s.u.cells,x:s.x,hot:s.hot,say:s.hot.length?[SP.block(s.v),...sv]:[SP.noblock(s.v)]});
+  if(s.k==='only')F.push({t:s.hot.length?L('The red numbers cross out other choices.','Czerwone cyfry skreślają inne możliwości.')+(s.via.length?L(' So do the steps before.',' Poprzednie kroki też.'):'')+sp:L('The steps before crossed out the other choices.','Poprzednie kroki skreśliły inne możliwości.'),hi:[s.i],hot:s.hot,say:s.hot.length?[SAY.red(),...sv]:[SAY.before()]});
+  F.push({t:reason(s),x:s.x,pop:s.i,v:s.v,say:sayWhy(s)});
+  return F;
+}
+// The state of a paper puzzle after some steps, with its next step. 'only' plays on until a square with one possible number appears.
+const AT={};
+function at(q,n){const k=q+'/'+n;if(AT[k])return AT[k];const P=PB(q),g=digits(q);let s=find(P,g);if(n==='only'){while(!(s=single(P,g,marks(P,g),['only']))){const f=find(P,g);g[f.i]=f.v}return AT[k]={P,g,s:{...s,via:[]}}}for(let i=0;i<n;i++){g[s.i]=s.v;s=find(P,g)}return AT[k]={P,g,s}}
+const show=(q,n)=>{const{P,g,s}=at(q,n);return walk(P,g,s).map(f=>{const h=g.slice();if(f.v)h[f.pop]=f.v;return{...f,P,g:h}})};
+const one=(q,o)=>({P:PB(q),g:digits(q),...o});
+const near=(P,s)=>P.units.find(u=>(u.t==='box'||u.t==='shape'||u.t==='shaded')&&u.cells.includes(s.i)).cells;
+const tapq=(q,n)=>{const{P,g,s}=at(q,n);return{P,g,say:[s.u?SP.tap(s.v):SP.tap1(s.v)],ws:[...s.via.slice(-1).map(sayVia),...sayWhy(s)],t:s.u?L(`Your turn. Tap the square for ${s.v} in the glowing squares.`,`Twoja kolej. Dotknij pola dla ${s.v} wśród żółtych pól.`):L(`Your turn. One square can only be ${s.v}. Tap it.`,`Twoja kolej. W jednym polu może być tylko ${s.v}. Dotknij go.`),hi:s.u?s.u.cells:near(P,s),tap:[s.i],w:(s.via.length?viaText(s.via[s.via.length-1])+' ':'')+reason(s)}};
+const ask=(q,t,o,a,w,more)=>one(q,{t,o,a,w,...more});
+const most=q=>{const g=digits(q);let b=1;for(let v=1;v<=PZ[q].n;v++)if(g.filter(x=>x===v).length>g.filter(x=>x===b).length)b=v;return b};
+const YN=()=>[L('Yes','Tak'),L('No','Nie')];
+/* ---------- Lessons: n name, go puzzle to try afterwards, pic which step makes the picture ---------- */
+const LES=[
+{n:['Fast scanning','Szybkie skanowanie'],go:['classic9',0],grp:0,pic:3,make(){const q=40,v=most(q),g=digits(q);return{f:[one(q,{t:L('Most squares in contest papers fall to scanning. Let’s make it fast.','Większość pól w konkursie da się znaleźć skanowaniem. Zróbmy to szybko.')}),one(q,{t:L(`Start with the number you see most. Here it is ${v}. Follow its rows and columns.`,`Zacznij od cyfry, której jest najwięcej. Tutaj to ${v}. Prześledź jej wiersze i kolumny.`),hi:g.map((x,i)=>x===v?i:-1).filter(i=>i>=0)}),...show(q,0),one(q,{t:L('Scan 1 to 9, then go again. After each new number, scan that same number once more.','Skanuj od 1 do 9, potem jeszcze raz. Po każdej nowej cyfrze sprawdź ją od razu ponownie.')})],q:[tapq(77,0),ask(q,L('Which number should you scan first?','Od której cyfry zacząć?'),[L('Always 1','Zawsze od 1'),L('The one you see most','Od tej, której jest najwięcej')],1,L('More clues block more rows and columns.','Więcej cyfr blokuje więcej wierszy i kolumn.')),ask(q,L('You just wrote a 6. What is the quickest next move?','Właśnie wpisujesz 6. Co dalej, żeby było najszybciej?'),[L('Scan 6 again','Znowu sprawdzić 6'),L('Start again from 1','Zacząć od 1')],0,L('Your new 6 blocks a new row, column and box.','Nowa szóstka blokuje nowy wiersz, kolumnę i blok.'))]}}},
+{n:['Only one fits','Pasuje tylko jedna'],go:['classic9',1],grp:0,pic:1,make(){const q=99;return{f:[...show(q,'only'),one(q,{t:L('Best squares to test: where a full row, column and box cross.','Najlepsze pola: tam, gdzie krzyżują się pełny wiersz, kolumna i blok.')})],q:[tapq(78,'only'),ask(q,L('Where should you test first?','Gdzie sprawdzać najpierw?'),[L('Where full lines cross','Gdzie krzyżują się pełne linie'),L('In the emptiest box','W najbardziej pustym bloku')],0,L('Full lines cross out more numbers.','Pełne linie skreślają więcej cyfr.')),ask(q,L('Two numbers still fit. What now?','Nadal pasują dwie cyfry. Co teraz?'),[L('Pick one','Wybrać jedną'),L('Note both and move on','Zapisać obie i iść dalej')],1,L('Never guess. One wrong number can spoil the grid.','Nigdy nie zgaduj. Jedna zła cyfra może zepsuć cały diagram.'))]}}},
+{n:['Locked numbers','Zablokowane cyfry'],go:['classic6',2],grp:0,pic:2,make(){return{f:[one(62,{t:L('Sometimes scanning gives nothing. Locked numbers open the grid.','Czasem skanowanie nic nie daje. Wtedy pomagają zablokowane cyfry.')}),...show(62,6),one(62,{t:L('You did not need the exact square. Knowing the row was enough!','Dokładne pole nie było potrzebne. Wystarczył sam wiersz!')})],q:[tapq(84,2),ask(62,L('In one box, 4 can only go in the top row. What do you know?','W jednym bloku cyfra 4 pasuje tylko do górnego wiersza. Co wiesz?'),[L('4 is in the first square','4 jest w pierwszym polu'),L('No other 4 in the rest of that row','W reszcie tego wiersza nie ma 4')],1,L('The box takes the 4 for that row.','Czwórka z tego wiersza należy do bloku.')),tapq(93,6)]}}},
+{n:['Pairs','Pary'],go:['classic9',2],grp:0,pic:2,make(){return{f:[one(85,{t:L('Two squares that share the same two notes make a pair.','Dwa pola z tymi samymi dwiema notatkami tworzą parę.')}),...show(85,4),one(85,{t:L('Look for pairs when a row, column or box has three or four gaps.','Szukaj par, gdy w wierszu, kolumnie lub bloku brakuje trzech albo czterech cyfr.')})],q:[tapq(23,6),ask(85,L('Two squares in a row both have notes 3 and 7. What can you do?','Dwa pola w wierszu mają notatki 3 i 7. Co możesz zrobić?'),[L('Cross out 3 and 7 in the rest of the row','Skreślić 3 i 7 w reszcie wiersza'),L('Write 3 in the first one','Wpisać 3 w pierwszym polu')],0,L('The pair uses up both numbers.','Para zajmuje obie cyfry.')),ask(85,L('One square has 3 and 7. Another has 3, 7 and 9. Is that a pair?','Jedno pole ma 3 i 7, a drugie 3, 7 i 9. Czy to para?'),YN(),1,L('Both squares must have the same two notes and nothing else.','Oba pola muszą mieć te same dwie notatki i nic więcej.'))]}}},
+{n:['Irregular','Nieregularne'],go:['irr6',1],grp:1,make(){const q=76,reg=[...PZ[q].reg],top=range(12),ids=[...new Set(top.map(i=>reg[i]))].filter(r=>top.filter(i=>reg[i]===r).length>3),two=range(36).filter(i=>ids.includes(reg[i])),J={hot:[10,17]};return{f:[one(q,{t:rule('irr6')}),one(q,{t:L('The leftovers trick: the top two rows hold 1 to 6 twice.','Sztuczka z resztą: w dwóch górnych wierszach cyfry od 1 do 6 są dwa razy.'),hi:top}),one(q,{t:L('These two shapes also hold 1 to 6 twice.','W tych dwóch obszarach cyfry od 1 do 6 też są dwa razy.'),hi:two}),one(q,{t:L('They match, except for two squares. So these two squares must be equal!','Wszystko się zgadza oprócz dwóch pól. W tych polach musi być ta sama cyfra!'),...J}),...show(91,0)],q:[tapq(9,0),ask(q,L('Two rows match two shapes, except for one square each. What do you know?','Dwa wiersze pokrywają dwa obszary, oprócz jednego pola z każdej strony. Co wiesz?'),[L('Those two squares are equal','W tych polach jest ta sama cyfra'),L('Those two squares are different','W tych polach są różne cyfry')],0,L('The same numbers are left on both sides.','Po obu stronach zostają te same cyfry.'),J),ask(q,L('Why do long shapes help you?','Dlaczego długie obszary pomagają?'),[L('They look nice','Ładnie wyglądają'),L('They meet more rows and columns','Dotykają więcej wierszy i kolumn')],1,L('So one number can block more squares.','Dzięki temu jedna cyfra blokuje więcej pól.'))]}}},
+{n:['Diagonal','Diagonalne'],go:['diag6',1],grp:1,make(){return{f:[one(18,{t:rule('diag6')}),...show(18,0),one(18,{t:L('Check the diagonals every time you scan. A number there blocks the whole line.','Przy każdym skanowaniu sprawdzaj przekątne. Cyfra na przekątnej blokuje całą linię.')})],q:[tapq(17,1),tapq(26,2),ask(49,L('Which square blocks the most in a 9 by 9 diagonal puzzle?','Które pole blokuje najwięcej w diagonalnym 9 × 9?'),[L('A corner','Róg'),L('The centre','Środek')],1,L('The centre is on both diagonals.','Środek leży na obu przekątnych.'))]}}},
+{n:['Mini samurai','Mini samuraj'],go:['sam6',1],grp:1,make(){return{f:[one(19,{t:rule('sam6')}),one(19,{t:L('This is the shared box. It must work for both grids.','To jest wspólny blok. Musi pasować do obu diagramów.'),hi:[39,40,41,48,49,50]}),...show(19,9),one(19,{t:L('Go back and forth. New numbers in the shared box help the other grid.','Przechodź między diagramami. Nowe cyfry we wspólnym bloku pomagają w drugim.')})],q:[tapq(79,8),ask(19,L('Which box should you try to finish early?','Który blok warto skończyć wcześnie?'),[L('The shared box','Wspólny blok'),L('A corner box','Blok w rogu')],0,L('It gives clues to both grids.','Daje wskazówki w obu diagramach.')),tapq(80,9)]}}},
+{n:['Extra region','Extra region'],go:['extra9',1],grp:2,make(){return{f:[one(33,{t:rule('extra9')}),...show(33,3),one(33,{t:L('Treat the shaded squares as one more box.','Traktuj szare pola jak jeszcze jeden blok.')})],q:[tapq(70,8),tapq(70,11),ask(33,L('How many 7s are in one shaded group?','Ile siódemek jest w jednej szarej grupie?'),[L('One','Jedna'),L('As many as you like','Ile chcesz')],0,L('Each number appears there once.','Każda cyfra jest tam tylko raz.'))]}}},
+{n:['Anti-knight','Antykonikowe'],go:['knight9',1],grp:2,make(){const P=PB(30),five=range(81).map(i=>i===40?5:0);return{f:[one(30,{t:rule('knight9')}),{P,g:five,t:L('A 5 here blocks its row, column and box, and also these eight squares.','Piątka tutaj blokuje swój wiersz, kolumnę i blok, a także te osiem pól.'),x:P.kn[40],sel:40},...show(30,0)],q:[tapq(30,2),{P,g:five,t:L('Can this red square be a 5 too?','Czy w tym czerwonym polu też może być 5?'),hot:[P.kn[40][0]],o:YN(),a:1,w:L('It is a knight’s move away from the 5.','Jest oddalone od piątki o ruch konika.')},tapq(30,3)]}}},
+{n:['In order or not','Po kolei i nie po kolei'],go:['cons9',1],grp:2,make(){return{f:[one(67,{t:rule('cons9')}),...show(67,1),one(32,{t:L('This is the opposite. ','A tutaj jest odwrotnie. ')+rule('non9'),say:[L('This is the opposite.','A tutaj jest odwrotnie.'),rule('non9')]}),...show(32,0)],q:[tapq(67,2),ask(67,L('A dot joins a square to a 1. What is in that square?','Kropka łączy pole z jedynką. Co jest w tym polu?'),['2',L('2 or 9','2 lub 9'),L('Any number','Dowolna cyfra')],0,L('Only 2 is next to 1. Numbers 1 and 9 are the best clues!','Obok 1 jest tylko 2. Cyfry 1 i 9 to najlepsze wskazówki!')),tapq(32,1)]}}},
+{n:['Palindrome','Palindromiczne'],go:['pal9',1],grp:2,make(){const p=PZ[69].path,J={hot:[p[0],p[11]]};return{f:[one(69,{t:rule('pal9')}),one(69,{t:L('The two ends of the line are equal. So are the next two, and so on.','Na obu końcach linii jest ta sama cyfra. W następnych dwóch polach też, i tak dalej.'),...J}),...show(69,6)],q:[tapq(69,12),ask(69,L('There is a 4 at one end of the line. What is at the other end?','Na jednym końcu linii jest 4. Co jest na drugim?'),['4','6',L('You cannot know','Nie wiadomo')],0,L('Matching squares are equal.','W pasujących polach jest ta sama cyfra.'),J),ask(69,L('A new number appears on the line. What do you do first?','Na linii pojawia się nowa cyfra. Co robisz najpierw?'),[L('Copy it to its partner','Przepisuję ją do pary'),L('Scan from 1 to 9','Skanuję od 1 do 9')],0,L('It is a free number!','To cyfra za darmo!'))]}}},
+{n:['Contest day','Dzień konkursu'],go:null,grp:3,make(){return{f:[one(65,{t:L('Look over the whole paper first. Each puzzle shows its points.','Najpierw obejrzyj cały arkusz. Przy każdym zadaniu są punkty.')}),one(38,{t:L('One round is 45 minutes. Begin with the types you solve fastest.','Jedna runda trwa 45 minut. Zacznij od tych rodzajów, które idą ci najszybciej.')}),one(65,{t:L('Be careful! One wrong number gives zero points for that puzzle.','Uważaj! Jedna zła cyfra to zero punktów za to zadanie.')}),one(66,{t:L('In a big puzzle, half the grid with no mistakes still gives half the points.','W dużym zadaniu połowa diagramu bez błędów daje połowę punktów.')}),one(68,{t:L('Stuck? Start another puzzle and come back later.','Nie idzie? Zacznij inne zadanie i wróć później.')}),one(65,{t:L('Grid full? Check each row, column and box once.','Diagram pełny? Sprawdź raz każdy wiersz, kolumnę i blok.')})],q:[ask(65,L('You have one minute left, and you are not sure of one number. What do you do?','Została minuta i jedna cyfra jest niepewna. Co robisz?'),[L('Write a guess','Zgaduję'),L('Leave it empty','Zostawiam puste pole')],1,L('A wrong number gives zero. In a big puzzle, an empty square can still leave you half the points.','Zła cyfra daje zero. W dużym zadaniu z pustym polem nadal możesz dostać połowę punktów.')),ask(38,L('What do you do first in a contest?','Co robisz najpierw na konkursie?'),[L('Look at all the puzzles','Oglądam wszystkie zadania'),L('Start number one at once','Od razu zaczynam pierwsze')],0,L('A quick look helps you choose a good order.','Szybki przegląd pomaga wybrać dobrą kolejność.')),ask(66,L('Time is almost up. Which puzzle is worth a few more numbers?','Czas się kończy. W którym zadaniu warto dopisać kilka cyfr?'),[L('A small one, half full','W małym, wypełnionym do połowy'),L('A big one, almost half full','W dużym, prawie do połowy')],1,L('Half points are only for puzzles bigger than 6 by 6.','Połowa punktów jest tylko za zadania większe niż 6 × 6.'))]}}},
+{n:['Diagonal samurai','Samuraj diagonalny'],go:['samd6',1],grp:1,make(){return{f:[one(155,{t:rule('samd6')}),one(155,{t:L('Each grid has its own two diagonals. Check which grid you are working in.','Każdy diagram ma swoje dwie przekątne. Sprawdzaj, w którym diagramie pracujesz.')}),...show(155,5),one(155,{t:L('Work in the shared box first. It lies on a diagonal of both grids.','Zacznij od wspólnego bloku. Leży on na przekątnych obu diagramów.')})],q:[tapq(155,6),ask(155,L('How many diagonals does this puzzle have?','Ile przekątnych jest w tym zadaniu?'),[L('Two','Dwie'),L('Four','Cztery')],1,L('Each grid has two of its own.','Każdy diagram ma dwie swoje.')),tapq(155,13)]}}},
+{n:['Scattered','Rozrzucone'],go:['scat9',1],grp:2,make(){const n=SHADE(140);return{f:[one(140,{t:rule('scat9')}),one(140,{t:L('These nine grey squares belong together, even though they are not side by side.','Te dziewięć szarych pól to jedna grupa, chociaż nie leżą obok siebie.'),hi:PZ[140].grey[0]}),...show(140,n[0]),one(140,{t:L('Scattered squares meet every row and column. So they are quick to scan.','Rozrzucone pola są w każdym wierszu i kolumnie. Dlatego szybko się je skanuje.')})],q:[tapq(140,n[1]),ask(140,L('Two grey squares are far apart. Can both be 5?','Dwa szare pola są daleko od siebie. Czy w obu może być 5?'),YN(),1,L('They are in the same group, so each number is there only once.','Są w jednej grupie, więc każda cyfra jest tam tylko raz.'))]}}},
+{n:['No touch','Bezstykowe'],go:['king9',1],grp:2,make(){const P=PB(142),five=range(81).map(i=>i===40?5:0);return{f:[one(142,{t:rule('king9')}),{P,g:five,t:L('A 5 here also blocks these four corner squares.','Piątka tutaj blokuje też te cztery pola przy rogach.'),x:P.kn[40],sel:40},...show(142,2),one(142,{t:L('Look at box edges. A number beside the edge blocks squares in the next box.','Patrz na brzegi bloków. Cyfra przy brzegu blokuje pola w sąsiednim bloku.')})],q:[tapq(142,8),{P,g:five,t:L('Can this red square be a 5 too?','Czy w tym czerwonym polu też może być 5?'),hot:[P.kn[40][3]],o:YN(),a:1,w:L('It touches the 5 at a corner.','Styka się z piątką rogiem.')},tapq(142,22)]}}}
+];
+// Steps in a scattered puzzle where the grey squares give the answer
+const SHADE=q=>{const P=PB(q),g=digits(q),o=[];for(let n=0;n<60;n++){const s=find(P,g);if(!s)break;if(s.k==='spot'&&s.u.t==='shaded'&&s.x.length>1)o.push(n);g[s.i]=s.v}return o};
+const GRP=()=>[L('Skills','Techniki'),L('Contest types','Rodzaje sudoku'),L('Grand final types','Wielki finał'),L('Contest day','Dzień konkursu')];
+const lesName=i=>LES[i].n[LANG==='pl'?1:0];
+const TIPS=[['Scan the number you see most.','Skanuj cyfrę, której jest najwięcej.'],['After you write a number, scan it again.','Po wpisaniu cyfry sprawdź ją jeszcze raz.'],['Never guess. Find proof.','Nigdy nie zgaduj. Szukaj dowodu.'],['Collect the quick points first.','Najpierw zbierz szybkie punkty.'],['A row with two gaps? Check both columns.','Wiersz z dwiema lukami? Sprawdź obie kolumny.'],['Dots: start beside 1 and 9.','Po kolei: zacznij obok 1 i 9.'],['Samurai: finish the shared box early.','Samuraj: szybko skończ wspólny blok.'],['Write notes only when two numbers are left.','Rób notatki dopiero, gdy zostają dwie cyfry.'],['Stuck for two minutes? Change puzzles.','Dwie minuty bez postępu? Zmień zadanie.'],['Rest your eyes between papers.','Daj oczom odpocząć między arkuszami.']];
+
+// Every line that needs a recording, for the script that makes the voice files
+function allLines(){
+  const o=new Set(),add=a=>a.forEach(x=>o.add(x.trim()));
+  for(const k in SP)for(let v=1;v<=9;v++)add([SP[k](v)]);for(const k in SAY)add([SAY[k]()]);
+  for(const t of['box','shape','diagonal','shaded','row','column'])add([inU({t,name:{box:'this box',shape:'this shape',diagonal:'this diagonal',shaded:'these shaded squares',row:'this row',column:'this column'}[t]})]);
+  for(let k=1;k<=9;k++)add([inU({t:'row',name:'row '+k}),inU({t:'column',name:'column '+k})]);
+  LES.forEach(l=>{const m=l.make();[...m.f,...m.q].forEach(x=>{add(x.say||[x.t]);if(x.w)add(x.ws||[x.w])})});
+  TIPS.forEach(t=>add([L(...t)]));Object.keys(TY).forEach(k=>add([rule(k)]));
+  return[...o];
+}
+</script>
+<script>
+{
+/* ---------- State ---------- */
+const KEY='kitten-sudoku-3',V=document.getElementById('v'),W=document.getElementById('w');
+let S={lang:'',name:'Sara',cat:'',coat:'ginger',dates:null,days:[],day:null,les:{},rec:{},papers:{},best:{},mute:false,voice:true,log:[],ex:[],view:'home',by:'year',open:'',level:1,prac:false,lv:0,step:0,back:null,tip:0,pid:0,lim:45,game:null,con:null},ui={};
+const clean=()=>({sel:null,note:false,hint:0,h:null,msg:'',hot:[],pop:null,ans:null,mood:'idle',walk:null,wk:0});
+// Saved twice: in localStorage and in IndexedDB. If one copy is lost, boot() takes the newer one that is left.
+let ready=false;
+const store=new Promise(ok=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+const save=()=>{S.at=Date.now();const t=JSON.stringify(S);try{localStorage.setItem(KEY,t)}catch(e){}if(ready)store.then(d=>{try{d&&d.transaction('s','readwrite').objectStore('s').put(t,'now')}catch(e){}})};
+const second=()=>store.then(d=>new Promise(ok=>{if(!d)return ok(null);try{const q=d.transaction('s').objectStore('s').get('now');q.onsuccess=()=>{try{ok(JSON.parse(q.result))}catch(e){ok(null)}};q.onerror=()=>ok(null)}catch(e){ok(null)}}));
+const SITE=!document.body.classList.contains('cl'),ipad=/iPad|iPhone/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,asApp=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const me=()=>esc(S.name),kit=()=>esc(S.cat||'Mimi'),title=()=>L(`${me()}${/s$/i.test(S.name)?'’':'’s'} Sudoku`,`${me()} i sudoku`);
+const PC=new Map(),puz=g=>{if(g.q!=null)return PB(g.q);const k=JSON.stringify(g.d);if(!PC.has(k)){if(PC.size>4)PC.clear();PC.set(k,build(g.d))}return PC.get(k)};
+/* ---------- Sound ---------- */
+let ac;
+function beep(...f){if(S.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();f.forEach((q,k)=>{const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+k*.11;o.type='sine';o.frequency.value=q;a.gain.setValueAtTime(.16,t);a.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+.27)})}catch(e){}}
+/* ---------- Voice: recorded lines, one file per language. v.idx says where each line sits in the file. ---------- */
+const VO={},au=new Audio();let said=[],cueKey='',want=null;
+au.preload='auto';
+const talking=on=>document.body.classList.toggle('talk',on);
+for(const e of['ended','pause','error'])au.addEventListener(e,()=>talking(false));au.addEventListener('playing',()=>talking(true));
+function loadVoice(l=LANG){return VO[l]=VO[l]||Promise.all([fetch(`voice-${l}.json`).then(r=>r.json()),fetch(`voice-${l}.mp3`).then(r=>r.arrayBuffer())]).then(([idx,buf])=>VO[l]={idx,buf}).catch(()=>{delete VO[l]})}
+function hush(){want=null;au.pause()}
+function talk(lines,again){
+  if(lines)said=lines;if(!again&&!S.voice||!said.length)return hush();
+  const v=VO[LANG];if(!v||!v.buf){want=[said,LANG,again];loadVoice().then(()=>{if(want&&want[1]===LANG&&VO[LANG]){const w=want;want=null;talk(w[0],w[2])}});return}
+  const part=said.map(t=>v.idx[t.trim()]).filter(Boolean).map(([a,n])=>v.buf.slice(a,a+n));if(!part.length)return;
+  if(au.src.startsWith('blob:'))URL.revokeObjectURL(au.src);
+  au.src=URL.createObjectURL(new Blob(part,{type:'audio/mpeg'}));au.play().catch(()=>talking(false));
+}
+// Speak the text of a lesson or help step once, when it appears
+function cue(){
+  const v=S.view,a=ui.ans;let k='',t=[];
+  if(v==='lesson'){const l=les(S.lv),x=[...l.f,...l.q][S.step];k=['l',S.lv,S.step,ui.n||0].join();t=a?a.ok?[SAY.yes(),...(x.ws||[x.w])]:[a.i!=null?SAY.no():SAY.no2()]:x.say||[x.t]}
+  else if(v==='play'&&ui.walk){k='w'+ui.wk+ui.walk[ui.walk.length-1].pop;t=ui.walk[ui.wk].say}
+  if(k&&k!==cueKey)talk(t);cueKey=k;
+}
+/* ---------- Drawing ---------- */
+const COATS={ginger:()=>L('Ginger','Rudy'),grey:()=>L('Grey tabby','Szary'),white:()=>L('White','Biały'),black:()=>L('Black and white','Czarno-biały'),siam:()=>L('Siamese','Syjamski')};
+const pict0=(m,c=S.coat)=>`cat-${c==='ginger'?'':c+'-'}${m}.webp`;
+const cat=m=>`<span class="cat ${m==='happy'?'':'br'}"><img src="${pict0(m)}" alt="">${m==='idle'?`<img class="bl" src="${pict0('blink')}" alt="">`:''}</span>`;
+const ICON={home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',on:'M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M18.500 6.500q5 5.500 0 11',off:'M4 9h4l5-4v14l-5-4H4zM17 10l4 4M21 10l-4 4',pause:'M8 5v14M16 5v14',back:'M15 5l-7 7 7 7',voice:'M4 5h16v11H11l-5 4v-4H4zM9 9v3M12 8v5M15 9v3',novoice:'M4 5h16v11H11l-5 4v-4H4zM9.500 8l5 5M14.500 8l-5 5',note:'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 9 18zM19 16a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 19 16z',nonote:'M9 18V6l10-2v6M9 18a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 9 18zM15 14l6 6M21 14l-6 6',pen:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}" fill="none" stroke="currentColor" stroke-width="${n==='pause'?4:2.2}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.300l-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.9z" fill="${on?'#ffc83d':'none'}" stroke="${on?'#ffc83d':'currentColor'}" stroke-width="1.500" stroke-linejoin="round"/></svg>`;
+function board(P,g,o={}){
+  const {W:w,H:h,n,d}=P,has=(k,i)=>o[k]&&o[k].includes(i),grey=d.grey?d.grey.flat():/^sam/.test(d.t)?[39,40,41,48,49,50]:[];
+  const dif=(i,j,edge)=>edge||P.reg[i]!==P.reg[j],xy=i=>`${i%w+.5} ${Math.floor(i/w)+.5}`;
+  let over='';
+  if(d.t==='samd')over='<path class="dg" d="M0 0L6 6M6 0L0 6M3 4L9 10M9 4L3 10"/>';
+  if(d.t==='diag')over=`<path class="dg" d="M0 0L${n} ${n}M${n} 0L0 ${n}"/>`;
+  if(d.t==='pal')over=`<path class="pl" d="M${d.path.map(xy).join('L')}"/>`;
+  if(d.t==='cons')over=d.dots.map(([a,b])=>`<circle cx="${(a%w+b%w)/2+.5}" cy="${(Math.floor(a/w)+Math.floor(b/w))/2+.5}" r=".13"/>`).join('');
+  return `<div class="bw" style="--w:${w};--h:${h}"><div class="board" style="grid-template:repeat(${h},minmax(0,1fr))/repeat(${w},minmax(0,1fr))">`+range(P.N).map(i=>{
+    if(!P.used[i])return'<i></i>';
+    const v=g[i],r=Math.floor(i/w),c=i%w,cl=['c'];
+    if(c===w-1||dif(i,i+1))cl.push('R');if(r===h-1||dif(i,i+w))cl.push('B');
+    if(c===0||!P.used[i-1])cl.push('L');if(r===0||!P.used[i-w])cl.push('T');
+    if(grey.includes(i))cl.push('gr');
+    for(const k of['peer','same','bad','hi','hot','x','me'])if(has(k,i))cl.push(k);
+    if(o.sel===i)cl.push('sel');if(o.pop===i)cl.push('pop');
+    const ord=has('hi',i)?o.hi.indexOf(i):has('x',i)?o.x.indexOf(i):0,ns=!v&&o.notes&&o.notes[i];
+    const inner=v?`<b>${v}</b>`:o.ghost&&o.ghost.i===i?`<b class="ghost">${o.ghost.v}</b>`:ns&&ns.length?`<span class="ns">${range(n).map(k=>`<i>${ns.includes(k+1)?k+1:'&nbsp;'}</i>`).join('')}</span>`:'';
+    return `<button class="${cl.join(' ')}" data-c="${i}" ${o.still?'tabindex="-1"':''} style="animation-delay:${o.anim?Math.min(ord,12)*.07:0}s" aria-label="${L(`Row ${r+1}, column ${c+1}`,`Wiersz ${r+1}, kolumna ${c+1}`)}, ${v||(ns&&ns.length?L('notes ','notatki ')+ns.join(' '):L('empty','puste'))}">${inner}</button>`}).join('')+`</div>${over?`<svg class="ov" viewBox="0 0 ${w} ${h}" aria-hidden="true">${over}</svg>`:''}</div>`;
+}
+const btn=(a,t,c='',x='')=>`<button type="button" data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const sound=()=>btn('mute',ic(S.mute?'nonote':'note'),'ic',`aria-label="${S.mute?L('Turn sounds on','Włącz dźwięki'):L('Turn sounds off','Wyłącz dźwięki')}"`);
+const voiceB=()=>btn('voice',ic(S.voice?'voice':'novoice'),'ic',`aria-pressed="${S.voice}" aria-label="${S.voice?L('Turn the voice off','Wyłącz głos'):L('Turn the voice on','Włącz głos')}"`);
+const top_=(t,x='',to='home')=>`<div class="top">${btn(to,ic(to==='home'?'home':'back'),'ic',`aria-label="${to==='home'?L('Home','Start'):L('Back','Wstecz')}"`)}<h2>${t}</h2>${x}${['paper','cplay','exams','new','progress','plan','mocks'].includes(S.view)?'':voiceB()}</div>`;
+const langs=()=>`<div class="seg" role="group" aria-label="Language, język">${[['en','English'],['pl','Polski']].map(([k,t])=>btn('lang:'+k,t,'',`aria-pressed="${LANG===k}" lang="${k}"`)).join('')}</div>`;
+const say=(t,m='idle',v)=>`<div class="say">${cat(m)}<p aria-live="polite">${t}${v?btn('again2',ic('on'),'ic re',`aria-label="${L('Say it again','Powtórz')}"`):''}</p></div>`;
+const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const pn=i=>pname(PZ[i]),gname=p=>p.q!=null?`${pn(p.q)}, ${pts(PZ[p.q].p)}`:tn(p.need[0]);
+const dn=d=>d.n===4?tn('classic6').replace(/6/g,'4'):tn(keyOf(d));
+const puzzles=n=>n+' '+L(n===1?'puzzle':'puzzles',plural(n,'zadanie','zadania','zadań'));
+// A small picture of a grid, with its shapes, dots and lines
+function mini(P,o={}){
+  const{W:w,H:h,d}=P,at=i=>[i%w,Math.floor(i/w)],sq=(i,f)=>{const[x,y]=at(i);return `<rect x="${x}" y="${y}" width="1" height="1" class="${f}"/>`},grey=d.grey?d.grey.flat():/^sam/.test(d.t)?[39,40,41,48,49,50]:[];let a='',e='',f='';
+  for(const i of P.cells){const[x,y]=at(i),v=o.g&&o.g[i];a+=sq(i,(o.hot||[]).includes(i)?'mh':(o.hi||[]).includes(i)||o.pop===i?'my':grey.includes(i)?'mg':'mw');
+    f+=`M${x} ${y}h1v1`;if(x===0||!P.used[i-1]||P.reg[i]!==P.reg[i-1])e+=`M${x} ${y}v1`;if(y===0||!P.used[i-w]||P.reg[i]!==P.reg[i-w])e+=`M${x} ${y}h1`;if(x===w-1||!P.used[i+1])e+=`M${x+1} ${y}v1`;if(y===h-1||!P.used[i+w])e+=`M${x} ${y+1}h1`;
+    if((o.x||[]).includes(i))a+=`<path class="mx" d="M${x+.25} ${y+.25}l.5 .5m0-.5l-.5 .5"/>`;else if(v)a+=`<text x="${x+.5}" y="${y+.76}">${v}</text>`}
+  const c=i=>{const[x,y]=at(i);return `${x+.5} ${y+.5}`};
+  return `<svg class="mini" viewBox="-.15 -.15 ${w+.3} ${h+.3}" aria-hidden="true">${a}<path class="mf" d="${f}"/>${d.t==='samd'?'<path class="md" d="M0 0L6 6M6 0L0 6M3 4L9 10M9 4L3 10"/>':d.t==='diag'?`<path class="md" d="M0 0L${w} ${h}M${w} 0L0 ${h}"/>`:d.t==='pal'?`<path class="mp" d="M${d.path.map(c).join('L')}"/>`:d.t==='cons'?d.dots.map(([p,q])=>`<circle cx="${(p%w+q%w)/2+.5}" cy="${(Math.floor(p/w)+Math.floor(q/w))/2+.5}" r=".2"/>`).join(''):''}<path class="me" d="${e}"/></svg>`;
+}
+const PIC={},pic=k=>PIC[k]=PIC[k]||pict(k),pict=k=>{const q=ofType(k).filter(i=>PZ[i].n>4)[0];return mini(PB(q),k==='knight9'||k==='king9'?{g:range(81).map(i=>i===40?5:0),x:PB(q).kn[40]}:k==='non9'?{g:range(81).map(i=>i===40?3:0),x:[31,39,41,49]}:/classic/.test(k)?{g:digits(q)}:{})},lpic=i=>{const l=LES[i];if(l.pic!=null){const f=les(i).f[l.pic];return mini(f.P,f)}return l.go?pic(l.go[0]):mini(PB(65),{g:digits(65)})};
+/* ---------- Home and its pages ---------- */
+const ofType=k=>PZ.map((q,i)=>i).filter(i=>PZ[i].y&&keyOf(PZ[i])===k).sort((a,b)=>PZ[a].p-PZ[b].p||PZ[a].y-PZ[b].y);
+const lesOf=k=>{const t=k.replace(/\d/,'');return t==='classic'?0:{irr:4,diag:5,sam:6,extra:7,knight:8,cons:9,non:9,pal:10,samd:12,scat:13,king:14}[t]};
+const bar=(a,b)=>`<span class="bar" role="img" aria-label="${L(`${a} of ${b}`,`${a} z ${b}`)}"><i style="width:${a/b*100}%"></i></span>`;
+function home(){
+  const g=S.game&&!S.game.done,n=LES.findIndex((_,i)=>!S.les[i]),pen=(a,t)=>btn(a,ic('pen'),'ic pen',`aria-label="${t}"`),nl=Object.keys(S.les).length,past=PZ.filter(q=>q.y).length,nr=Object.keys(S.rec).filter(i=>PZ[i]&&PZ[i].y).length,mk=MOCKS.filter(i=>S.papers[i]).length;
+  const card=(a,art,t,x)=>`<button class="card" data-a="${a}"><span class="art">${art}</span><b>${t}</b>${x}</button>`;
+  V.className='';
+  V.innerHTML=`<div class="hbar">${langs()}${voiceB()}${sound()}</div>${SITE&&ipad&&!asApp?`<div class="wrap"><div class="inst">${L('<b>Install first.</b> Tap the Share button in Safari, then “Add to Home Screen”. Always play from the kitten icon, so progress is kept.','<b>Najpierw zainstaluj.</b> Dotknij przycisku Udostępnij w Safari, a potem „Do ekranu początkowego”. Zawsze graj z ikony kotka, wtedy postępy zostaną zapisane.')}</div></div>`:''}<div class="wrap hero"><div><h1>${title()}</h1><div class="row">${g?btn('resume',L('Continue my puzzle','Graj dalej'),'go big'):n>=0?btn('learn:'+n,n?L('Next lesson','Następna lekcja'):L('Start','Start'),'go big'):btn('page:exams',L('Take an exam','Zrób egzamin'),'go big')}</div></div><div class="kit">${cat('idle')}<div class="tag"><b>${kit()}</b>${pen('recat',L('Choose and name my kitten','Wybierz i nazwij kotka'))}</div></div></div>
+  <section class="sheet"><div class="wrap">${banner()}<div class="cards">${card('page:learn',lpic(2),L('Learn and train','Nauka i trening'),bar(nl,LES.length))}${card('page:new',pic('irr9'),L('New puzzles','Nowe zadania'),`<small>${L('Never run out','Bez końca')}</small>`)}${card('page:exams','<span class="pages"><i></i><i></i>'+pic('classic9')+'</span>',L('Past exams','Dawne egzaminy'),bar(nr,past))}${card('page:mocks','<span class="pages"><i></i><i></i>'+pic('samd6')+'</span>',L('Mock exams','Egzaminy próbne'),bar(mk,MOCKS.length))}</div><div class="row two2">${btn('page:progress',L('My progress','Moje postępy'),'q wide')}</div></div></section>`;
+}
+/* ---------- Road to the 2027 championship. The dates are guesses from earlier years until somebody sets the real ones. ---------- */
+const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+const GUESS=['2027-04-13','2027-05-23'],when=()=>S.dates||GUESS,away=d=>Math.round((new Date(d+'T12:00')-new Date(day()+'T12:00'))/864e5);
+const daysN=n=>n+' '+L(n===1?'day':'days',plural(n,'dzień','dni','dni'));
+const cup='<svg class="cup" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 12H7q0 17 14 19M47 12h10q0 17-14 19" fill="none" stroke="#e0a020" stroke-width="5" stroke-linecap="round"/><path d="M16 6h32v14q0 19-16 21-16-2-16-21z" fill="#ffc83d"/><path d="M40 6h8v14q0 17-13 20.500 6-6 5-20.500z" fill="#eba724"/><path d="M22 11v10q0 7 4 11" fill="none" stroke="#fff3c9" stroke-width="3.500" stroke-linecap="round"/><path d="M29 40h6v8h-6z" fill="#e0a020"/><path d="M20 48h24v9H20z" fill="#8f1247"/></svg>';
+function goals(){
+  const clean=S.log.filter(e=>e.k&&!e.c&&!e.m&&!e.h).length,types=Object.keys(TY).filter(k=>S.log.filter(e=>e.k===k).length>=3).length,good=MOCKS.filter(i=>S.papers[i]&&S.papers[i].s/PAPERS[i].pts>=.8).length,m=(a,b)=>L(a,b);
+  return[[m('January','Styczeń'),m('Learn every trick','Poznaj wszystkie techniki'),Object.keys(S.les).length,LES.length,'page:learn'],[m('February','Luty'),m('Solve 3 of every type','Rozwiąż po 3 z każdego rodzaju'),types,Object.keys(TY).length,'page:new'],[m('March','Marzec'),m('40 puzzles with no help or mistakes','40 zadań bez pomocy i błędów'),clean,40,'page:new'],[m('April','Kwiecień'),m('Score 80% in all 10 mock exams','Zdobądź 80% we wszystkich 10 egzaminach próbnych'),good,10,'page:mocks'],[m('May','Maj'),m('3 championship days','3 dni mistrzostw'),S.days.length,3,'']].map(g=>[g[0],g[1],Math.min(g[2],g[3]),g[3],g[4]]);
+}
+function next2027(){const[a,b]=when(),x=away(a),y=away(b);return x>=0?[L('School round','Etap szkolny'),x]:y>=0?[L('Final','Finał'),y]:null}
+function banner(){const n=next2027(),g=goals(),pc=avg(g.map(x=>x[2]/x[3]));return `<button type="button" class="ban" data-a="page:plan">${cup}<span><b>${L('Championship 2027','Mistrzostwa 2027')}</b><small>${n?`${n[0]}: ${S.dates?'':L('about ','około ')}${daysN(n[1])}`:L('Keep training!','Trenuj dalej!')}</small></span><span class="bar" role="img" aria-label="${Math.round(pc*100)}%"><i style="width:${pc*100}%"></i></span></button>`}
+function plan(){
+  const[a,b]=when(),mon=(new Date().getDay()+6)%7,wk=S.log.filter(e=>e.d>=day(mon)),left=LES.length-Object.keys(S.les).length,ab=S.dates?'':L('about ','około ');
+  const W=[[L('Lessons','Lekcje'),wk.filter(e=>e.l!=null).length,Math.min(2,left+wk.filter(e=>e.l!=null).length),'page:learn'],[L('Puzzles','Zadania'),wk.filter(e=>e.k&&!e.c).length,10,'page:new'],[L('Exam','Egzamin'),S.ex.filter(e=>e.d>=day(mon)).length,1,'page:mocks']].filter(x=>x[2]);
+  const ring=(n,t)=>{const p=Math.min(1,n/t);return `<svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33"/>${p?`<circle class="on" cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="${p*100} 100" transform="rotate(-90 40 40)"/>`:''}<text x="40" y="47">${n}/${t}</text></svg>`};
+  const stop=(d,t,s)=>`<li class="${away(d)<0?'past':''}"><b>${t}</b><span>${ab}${dayFull(d)}</span><em>${away(d)>=0?daysN(away(d)):s}</em></li>`;
+  sheet(L('Championship 2027','Mistrzostwa 2027'),'',`<div class="pod"><div><h2>${L('Sara’s goal: first place!','Cel Sary: pierwsze miejsce!')}</h2><ol class="road">${stop(a,L('School round','Etap szkolny'),L('Done','Za nami'))}${stop(b,L('Final in Wrocław','Finał we Wrocławiu'),L('Done','Za nami'))}<li><b>${L('Grand final','Wielki finał')}</b><span>${L('for about the best 10','dla około 10 najlepszych')}</span></li></ol><p class="note">${S.dates?'':L('The 2027 dates are not announced yet. These follow 2026: 14 April and 24 May.','Terminów na 2027 jeszcze nie ma. Te są podobne do 2026: 14 kwietnia i 24 maja.')} <button type="button" class="lk" data-a="dates">${L('Set the dates','Ustaw terminy')}</button></p></div><div class="steps">${cat('happy')}<i>2</i><i>1</i><i>3</i></div></div>
+  <h3>${L('This week','Ten tydzień')}</h3><div class="wk">${W.map(([t,n,m,go])=>`<button type="button" data-a="${go}" aria-label="${t}: ${n} / ${m}">${ring(n,m)}<b>${t}</b></button>`).join('')}</div>
+  <h3>${L('Steps to the top','Kroki na szczyt')}</h3><ul class="gl">${goals().map(([m,t,n,z,go],i)=>`<li class="${n>=z?'ok':''}"><small>${m}</small><b>${t}</b><span class="bar"><i style="width:${n/z*100}%"></i></span><em>${n}/${z}</em>${n>=z?tick:''}</li>`).join('')}</ul>
+  <h3>${L('Championship day','Dzień mistrzostw')}</h3><p class="sub">${L('Like the real final: 3 rounds, then the grand final. 45 minutes each.','Jak prawdziwy finał: 3 rundy, a potem wielki finał. Każda część trwa 45 minut.')}</p><div class="row">${S.day?btn('daygo',L('Continue my day','Wróć do mojego dnia'),'go'):DAYS().map(y=>btn('day:'+y,y,'q')).join('')}</div>${S.days.length?`<ul class="exs">${S.days.slice(-5).reverse().map(e=>`<li><span>${e.y}<small>${dayFull(e.d)}</small></span><span class="bar"><i style="width:${e.s/e.p*100}%"></i></span><b>${e.s} / ${e.p}</b></li>`).join('')}</ul>`:''}`);
+}
+const ROUNDS=['Round 1','Round 2','Round 3','Grand final'],pidOf=(y,r)=>PAPERS.findIndex(p=>p.y===y&&p.r===r),DAYS=()=>[...new Set(PAPERS.map(p=>p.y))].filter(y=>ROUNDS.every(r=>pidOf(y,r)>=0)).sort((a,b)=>b-a);
+const sheet=(t,x,b)=>{V.className='';V.innerHTML=top_(t,x)+`<section class="sheet flat"><div class="wrap">${b}</div></section>`};
+const seg=(a,o,cur)=>`<div class="seg">${o.map(([k,t])=>btn(a+':'+k,t,'',`aria-pressed="${cur===k}"`)).join('')}</div>`;
+const tick='<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.500l3.500 3.500 7-7.500"/></svg>';
+const back=()=>S.back?btn('resume',L('My puzzle','Moje zadanie'),'go'):'';
+function learn(){sheet(L('Learn and train','Nauka i trening'),back(),`<div class="tip">${cat('think')}<div><p aria-live="polite">${L(...TIPS[S.tip%TIPS.length])}</p>${btn('tip',L('Another tip','Kolejna rada'),'go')}</div></div>`+GRP().map((t,k)=>`<h3>${t}</h3><div class="tiles">${LES.map((l,i)=>l.grp!==k?'':`<button data-a="learn:${i}">${lpic(i)}<b>${lesName(i)}</b>${S.les[i]?tick:''}</button>`).join('')}</div>`).join(''))}
+function fresh(){sheet(L('New puzzles','Nowe zadania'),'',`<div class="mid">${seg('level',[[0,L('Easy','Łatwe')],[1,L('Contest','Konkurs')],[2,L('Final','Finał')]],S.level)}</div><div class="tiles">${Object.keys(TY).map(k=>`<button data-a="new:${k}">${pic(k)}<b>${tn(k)}</b></button>`).join('')}</div>`)}
+function exams(){
+  const row=(k,art,t,x,body)=>`<div class="acc${S.open===k?' on':''}"><button data-a="open:${k}" aria-expanded="${S.open===k}">${art}<b>${t}</b><span>${x}</span></button>${S.open===k?body():''}</div>`;
+  const body=S.by==='year'?[...new Set(PAPERS.map(p=>p.y))].filter(y=>y).sort((a,b)=>b-a).map(y=>{const l=PAPERS.map((p,i)=>i).filter(i=>PAPERS[i].y===y);return row('y'+y,'',y,`${l.filter(i=>S.papers[i]).length}/${l.length}`,()=>`<div class="pz">${l.map(i=>{const p=PAPERS[i],s=S.papers[i];return `<button data-a="paper:${i}"><b>${rnd(p.r)}</b><span>${s?`${s.s} / ${pts(p.pts)}`:puzzles(p.q.length)}</span>${s?tick:''}</button>`}).join('')}</div>`)}).join('')
+  :Object.keys(TY).map(k=>{const l=ofType(k);return row(k,pic(k),tn(k),`${l.filter(i=>S.rec[i]).length}/${l.length}`,()=>`<div class="pz">${l.map(i=>`<button data-a="paperq:${i}"><b>${pts(PZ[i].p)}</b><span>${pn(i)}</span>${S.rec[i]?tick:''}</button>`).join('')}</div>`)}).join('');
+  sheet(L('Past exams','Dawne egzaminy'),'',`${S.con&&!S.con.done?`<div class="rule"><p>${pname(PAPERS[S.con.pid])}</p>${btn('opencon',L('Continue my exam','Wróć do egzaminu'),'go')}</div>`:''}<div class="mid">${seg('by',[['year',L('By year','Lata')],['type',L('By type','Rodzaje')]],S.by)}</div>${body}`);
+}
+/* ---------- Progress. S.log keeps one line per solved puzzle: d day, k type, s seconds, e empty squares, m mistakes, h helps, c contest ---------- */
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const jot=e=>{S.log.push({d:day(),...e});if(S.log.length>1500)S.log.shift()};
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const CORE=['classic6','classic9','irr6','diag6','sam6'];
+function stats(){
+  const solved=S.log.filter(e=>e.k),days=new Set(S.log.map(e=>e.d));let run=days.has(day())?0:1,streak=0;while(days.has(day(run))){run++;streak++}
+  const types=Object.keys(TY).map(k=>{const l=solved.filter(e=>e.k===k),t=l.filter(e=>e.s!=null&&!e.c),pace=x=>avg(x.map(e=>e.s/e.e)),q=l.filter(e=>!e.c),care=x=>avg(x.map(e=>e.m+e.h));
+    const r={k,n:l.length,need:q.length?care(q.slice(-3)):0};
+    if(t.length>=4){const n=Math.min(3,t.length>>1);r.a=pace(t.slice(0,n));r.b=pace(t.slice(-n));r.up=Math.round((1-r.b/r.a)*100)}
+    if(q.length>=4){const n=Math.min(3,q.length>>1);r.m0=care(q.slice(0,n));r.m1=care(q.slice(-n))}return r});
+  const next=types.filter(t=>CORE.includes(t.k)&&t.n<2)[0]||types.slice().sort((a,b)=>b.need-a.need||a.n-b.n)[0];
+  return{solved,streak,types,next:next.k};
+}
+const stat=(v,t)=>`<div class="st"><b>${v}</b><span>${t}</span></div>`;
+const dayName=d=>new Intl.DateTimeFormat(LANG,{weekday:'narrow'}).format(new Date(d+'T12:00')),dayFull=d=>new Intl.DateTimeFormat(LANG,{day:'numeric',month:'long'}).format(new Date(d+'T12:00'));
+/* ---------- Mock exams ---------- */
+const mno=i=>+PAPERS[i].r.slice(5),MOCKS=PAPERS.map((p,i)=>i).filter(i=>!PAPERS[i].y).sort((a,b)=>mno(a)-mno(b));
+const medal=x=>{const c=x>=.9?['#ffc83d','#b98200']:x>=.75?['#d5d9e2','#7b8394']:x>=.5?['#e3a06b','#9a5a28']:null;return c?`<svg class="medal" viewBox="0 0 40 48" role="img" aria-label="${x>=.9?L('Gold','Złoto'):x>=.75?L('Silver','Srebro'):L('Bronze','Brąz')}"><path d="M10 2h8l4 16h-8zM30 2h-8l-4 16h8z" fill="var(--hero)"/><circle cx="20" cy="31" r="14" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><path d="M20 23l2.500 5 5.500.800-4 3.900 1 5.500-5-2.700-5 2.700 1-5.500-4-3.900 5.500-.800z" fill="${c[1]}"/></svg>`:''};
+function mocks(){
+  const open=S.con&&!S.con.done&&!PAPERS[S.con.pid].y?S.con.pid:null,nx=open??MOCKS.find(i=>!S.papers[i]),done=MOCKS.filter(i=>S.papers[i]).length;
+  const tile=n=>{const i=MOCKS[n-1],p=PAPERS[i],s=S.papers[i],x=s?s.s/p.pts:0;return `<button type="button" data-a="paper:${i}" class="${i===nx?'nx':''}"><i>${n}</i><span><b>${rnd(p.st)}</b><small>${s?`${s.s} / ${p.pts}`:pts(p.pts)}</small></span>${s?`<em>${medal(x)}${Math.round(x*100)}%</em>`:''}</button>`};
+  const stage=(t,sub,rows)=>`<section class="stg"><header><h3>${t}</h3><small>${sub}</small></header>${rows.map(([h,l])=>`${h?`<p class="set">${h}</p>`:''}<div class="mk c${l.length}">${l.map(tile).join('')}</div>`).join('')}</section>`;
+  sheet(L('Mock exams','Egzaminy próbne'),'',`<div class="nxt"><div><small>${nx==null?L('All done!','Wszystko zrobione!'):open!=null?L('Continue','Dokończ'):L('Next mock exam','Następny egzamin')}</small><b>${nx==null?L('Try for more gold','Zdobądź więcej złota'):`${mno(nx)}. ${rnd(PAPERS[nx].st)}`}</b></div><div class="pg"><span>${done} / ${MOCKS.length}</span>${bar(done,MOCKS.length)}</div>${nx==null?'':btn('paper:'+nx,open!=null?L('Continue','Dalej'):L('Open','Otwórz'),'go')}</div>
+  ${stage(L('School round','Etap szkolny'),L('Warm-up','Rozgrzewka'),[['',[1,2]]])}
+  ${stage(L('Final','Finał'),L('Three rounds','Trzy rundy'),[[L('First set','Pierwszy zestaw'),[3,4,5]],[L('Harder set','Trudniejszy zestaw'),[6,7,8]]])}
+  ${stage(L('Grand final','Wielki finał'),L('The hardest','Najtrudniejsze'),[['',[9,10]]])}`);
+}
+function progress(){
+  const s=stats(),D=range(14).map(i=>day(13-i)).map(d=>[d,s.solved.filter(e=>e.d===d).length]),mx=Math.max(3,...D.map(x=>x[1])),best=Math.max(0,...S.ex.map(e=>Math.round(e.s/e.p*100))),nl=Object.keys(S.les).length;
+  const trend=(good,txt,flat)=>`<span class="tr ${flat?'':good?'up':'dn'}">${flat?'':`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${good?'M6 1l5 9H1z':'M6 11L1 2h10z'}"/></svg>`}${txt}</span>`;
+  const known=s.types.filter(t=>t.n),row=t=>{const o=[];
+    if(t.up!=null)o.push(Math.abs(t.up)<5?trend(1,L('Same speed','To samo tempo'),1):trend(t.up>0,t.up>0?L(`${t.up}% faster`,`${t.up}% szybciej`):L(`${-t.up}% slower`,`${-t.up}% wolniej`)));
+    if(t.m0!=null){const d=t.m0-t.m1;o.push(Math.abs(d)<.5?trend(1,L('Steady','Równo'),1):trend(d>0,d>0?L('Fewer mistakes','Mniej błędów'):L('More mistakes','Więcej błędów')))}
+    if(!o.length)o.push(trend(1,L(`${4-t.n>0?4-t.n:1} more to see a trend`,`Jeszcze ${4-t.n>0?4-t.n:1}, aby zobaczyć zmianę`),1));
+    return `<li>${pic(t.k)}<b>${tn(t.k)}</b><span>${t.n} ×</span><div>${o.join('')}</div></li>`};
+  sheet(L('My progress','Moje postępy'),'',`<div class="sts">${stat(s.solved.length,L(s.solved.length===1?'puzzle solved':'puzzles solved',plural(s.solved.length,'zadanie rozwiązane','zadania rozwiązane','zadań rozwiązanych')))}${stat(s.streak,L(s.streak===1?'day in a row':'days in a row',plural(s.streak,'dzień z rzędu','dni z rzędu','dni z rzędu')))}${stat(`${nl}/${LES.length}`,L('lessons done','lekcji'))}${stat(S.ex.length?best+'%':'–',L('best exam','najlepszy egzamin'))}</div>
+  <div class="rule">${pic(s.next)}<p><small>${L('Practise next','Teraz poćwicz')}</small><br>${tn(s.next)}</p>${btn('new:'+s.next,L('Go','Zaczynam'),'go')}</div>
+  <h3>${L('Puzzles each day','Zadania każdego dnia')}</h3><div class="days" role="img" aria-label="${D.filter(x=>x[1]).map(([d,n])=>`${dayFull(d)}: ${n}`).join(', ')||L('No puzzles yet','Jeszcze nic')}">${D.map(([d,n])=>`<div data-tip="${dayFull(d)}: ${puzzles(n)}"><em>${n||''}</em><i style="height:${n/mx*100}%"></i><span>${dayName(d)}</span></div>`).join('')}</div>
+  <h3>${L('How I am improving','Jak mi idzie')}</h3>${known.length?`<ul class="imp">${known.map(row).join('')}</ul><p class="note">${L('Speed is the time for one empty square. The first puzzles are compared with the latest ones.','Tempo to czas na jedno puste pole. Porównujemy pierwsze zadania z ostatnimi.')}</p>`:`<p>${L('Solve a few puzzles and your progress will show here.','Rozwiąż kilka zadań, a tutaj pojawią się postępy.')}</p>`}
+  ${S.ex.length?`<h3>${L('Exam scores','Wyniki egzaminów')}</h3><ul class="exs">${S.ex.slice(-8).reverse().map(e=>`<li><span>${pname(PAPERS[e.pid])}<small>${dayFull(e.d)}</small></span><span class="bar"><i style="width:${e.s/e.p*100}%"></i></span><b>${e.s} / ${e.p}</b></li>`).join('')}</ul>`:''}
+  <div class="acc${S.open==='bk'?' on':''}"><button type="button" data-a="open:bk" aria-expanded="${S.open==='bk'}"><b>${L('For parents: backup','Dla rodziców: kopia')}</b></button>${S.open==='bk'?`<div class="bk"><p>${L('Progress lives in this browser. Copy this code and keep it safe, or paste a code to bring progress back.','Postępy są w tej przeglądarce. Skopiuj ten kod i zachowaj go albo wklej kod, aby przywrócić postępy.')}</p><textarea id="bkt" rows="3" spellcheck="false" aria-label="${L('Progress code','Kod postępów')}">${pack()}</textarea><div class="row">${btn('copy',L('Copy','Kopiuj'),'go')}${btn('restore',L('Bring back from code','Przywróć z kodu'))}</div><p id="bkm" aria-live="polite"></p></div>`:''}</div>`);
+}
+const KEEP=['dates','days','lang','name','cat','coat','les','rec','papers','best','log','ex','voice','mute'];
+const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))));
+/* ---------- Lessons and help pages ---------- */
+const LC={},les=i=>LC[LANG+i]=LC[LANG+i]||LES[i].make();
+function lesson(){
+  const l=les(S.lv),nf=l.f.length,q=S.step>=nf,x=q?l.q[S.step-nf]:l.f[S.step],N=nf+l.q.length,a=ui.ans;
+  V.className='fix';
+  const o={...x,anim:1,still:!x.tap};if(a&&a.ok&&x.tap)o.sel=a.i;
+  const text=a?(a.ok?L('Yes! ','Tak! ')+x.w:a.i!=null?L('Not that one. Follow the rows and columns, and check the rule.','To nie to pole. Prześledź wiersze i kolumny i sprawdź zasadę.'):L('Not quite. Think once more.','Jeszcze nie. Pomyśl jeszcze raz.')):x.t;
+  V.innerHTML=top_(lesName(S.lv),'',S.back?'resume':'page:learn')+`<div class="table">${say(text,a?(a.ok?'happy':'think'):q?'think':'idle',1)}<div class="stage">${board(x.P,x.g,o)}</div><div class="pad">${q&&x.o&&!(a&&a.ok)?`<div class="opts">${x.o.map((t,i)=>btn('ans:'+i,t)).join('')}</div>`:''}<div class="dots" role="img" aria-label="${S.step+1} / ${N}">${range(N).map(i=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div><div class="nav">${S.step?btn('back',L('Back','Wstecz')):'<span></span>'}${!q||a&&a.ok?btn('next',S.step===N-1?(S.back?L('My puzzle','Moje zadanie'):LES[S.lv].go?L('Try a puzzle','Spróbuj w zadaniu'):L('Finish','Koniec')):S.step===nf-1?L('Quick questions','Szybkie pytania'):L('Next','Dalej'),'go'):btn('again',L('Show me again','Pokaż jeszcze raz'))}</div></div></div>`;
+}
+/* ---------- A contest paper ---------- */
+const lim=c=>c.lim?Math.max(0,c.lim*60-c.t):c.t;
+const cclock=()=>btn('cpause',`${ic('pause')}<span id="ck">${clock(lim(S.con))}</span>`,'clk',`aria-label="${L('Pause the clock','Zatrzymaj zegar')}"`);
+function paper(){
+  const p=PAPERS[S.pid],c=S.con&&S.con.pid===S.pid?S.con:null;V.className='';
+  const tile=(i,k)=>{const q=PZ[i],P=PB(i),gm=c&&c.games[k],tot=P.cells.length,f=gm?P.cells.filter(j=>gm.val[j]).length:0,st=c&&c.done?(gm.ok?'ok':'no'):'';
+    const lab=c&&c.done?(gm.ok?L('Correct','Dobrze'):gm.got?`${L('Half','Połowa')}: ${pts(gm.got)}`:gm.bad?L('Has a mistake','Jest błąd'):L('Not finished','Nieskończone')):c?(f===tot?L('Full','Pełne'):''):'';
+    return `<button data-a="${c&&!c.done?'cq:'+k:'paperq:'+i}" class="th ${st}">${mini(P,{g:c&&!c.done?gm.val:digits(i)})}<span><b>${pts(q.p)}</b>${dn(q)}${lab?`<em>${lab}</em>`:''}</span>${!c&&S.rec[i]||st==='ok'?tick:''}</button>`};
+  const grid=()=>`<div class="pz ths">${p.q.map(tile).join('')}</div>`;
+  let b;
+  if(!c)b=`<div class="two"><div><h3>${L('How much time?','Ile czasu?')}</h3>${seg('lim',[[45,'45 min'],[30,'30 min'],[20,'20 min'],[0,L('No limit','Bez limitu')]],S.lim)}<div class="row">${btn('cstart',L('Start the exam','Zacznij egzamin'),'go big')}</div><p class="sub">${L('A real round is 45 minutes. No help, and one wrong number gives zero for that puzzle.','Prawdziwa runda trwa 45 minut. Nie ma pomocy, a jedna zła cyfra to zero punktów za zadanie.')}${S.papers[S.pid]?' '+L('Your best','Najlepszy wynik')+`: <b>${S.papers[S.pid].s} / ${p.pts}</b>`:''}</p></div>${cat('idle')}</div>${!p.y&&!S.papers[S.pid]?`<p class="note">${L('These puzzles are new. You can practise them with help after your first try.','To nowe zadania. Po pierwszej próbie możesz ćwiczyć je z pomocą.')}</p>`:`<div class="acc${S.prac?' on':''}"><button data-a="prac" aria-expanded="${S.prac}"><b>${L('Practise with help','Ćwicz z pomocą')}</b><span>${puzzles(p.q.length)}</span></button>${S.prac?grid():''}</div>`}`;
+  else if(c.done)b=`<div class="two"><div><h2>${c.score} / ${pts(p.pts)}</h2><p class="sub">${c.over?L('Time is up! ','Koniec czasu! ')+' ':''}${L('Your time','Twój czas')}: ${clock(c.t)}. ${c.score===p.pts?L('A perfect paper!','Wszystko dobrze!'):L('Tap a puzzle to practise it with help.','Dotknij zadania, aby poćwiczyć je z pomocą.')}</p>${c.day?`<p class="sub"><b>${c.day.i<4?L(`Championship day: ${c.day.i} of 4 parts done.`,`Dzień mistrzostw: ${c.day.i} z 4 części.`):L('Championship day finished!','Dzień mistrzostw skończony!')} ${L('Together','Razem')}: ${c.day.s} / ${c.day.p}</b></p>`:''}<div class="row">${c.day?c.day.i<4&&S.day?btn('daygo',rnd(ROUNDS[c.day.i]),'go'):btn('page:plan',L('My plan','Mój plan'),'go'):btn('cagain',L('Try again','Jeszcze raz'),'go')+btn(p.y?'page:exams':'page:mocks',L('More exams','Inne egzaminy'),'q')}</div></div>${cat(c.score/p.pts>.5?'happy':'idle')}</div>${grid()}`;
+  else if(!c.run)b=`<div class="two"><div><h2>${L('Paused','Pauza')}</h2><p class="sub">${c.lim?L('Time left','Pozostały czas'):L('Your time','Twój czas')}: ${clock(lim(c))}</p><div class="row">${btn('crun',L('Keep going','Dalej'),'go')}${btn('cquit',L('Stop the exam','Zakończ egzamin'),'q')}</div></div>${cat('sleep')}</div>`;
+  else b=grid();
+  V.innerHTML=top_(p.y?pname(p):`${pname(p)}: ${rnd(p.st)}`,c&&c.run?cclock()+btn('hand',L('Hand in','Oddaj'),'go'):'',p.y?'page:exams':'page:mocks')+`<section class="sheet flat"><div class="wrap">${b}</div></section>`;
+}
+function handin(over){
+  const c=S.con,p=PAPERS[c.pid];c.done=true;c.run=false;c.over=over;c.score=0;
+  // Contest rules: all points for a correct grid, half (rounded down) for a grid bigger than 6 by 6 that is at least half full with no mistake, otherwise none
+  c.games.forEach(g=>{const q=PZ[g.q],P=PB(g.q),f=P.cells.filter(i=>g.val[i]),bad=f.some(i=>g.val[i]!==+q.s[i]);g.ok=!bad&&f.length===P.cells.length;g.bad=bad;g.got=g.ok?q.p:!bad&&P.cells.length>36&&f.length*2>=P.cells.length&&g.val.join('')!==q.g?Math.floor(q.p/2):0;c.score+=g.got;if(g.ok)S.rec[g.q]=S.rec[g.q]||{}});
+  if(S.day&&c.pid===pidOf(S.day.y,ROUNDS[S.day.i])){S.day.s+=c.score;S.day.p+=p.pts;S.day.i++;c.day={...S.day};if(S.day.i===4){S.days.push({d:day(),y:S.day.y,s:S.day.s,p:S.day.p});S.day=null}}
+  const b=S.papers[c.pid];if(!b||c.score>b.s||c.score===b.s&&c.t<b.t)S.papers[c.pid]={s:c.score,t:c.t};
+  S.ex.push({d:day(),pid:c.pid,s:c.score,p:p.pts,t:c.t});if(S.ex.length>200)S.ex.shift();c.games.forEach(g=>g.ok&&jot({k:keyOf(PZ[g.q]),s:null,e:1,m:0,h:0,c:1}));S.pid=c.pid;beep(523,659,784,1047);go('paper');talk([c.day&&c.day.i===4?SAY.dayend():SAY.done()]);
+}
+/* ---------- Playing: p is the open puzzle, either for practice or part of a contest paper ---------- */
+const con=()=>S.view==='cplay',cur=()=>con()?S.con.games[S.con.cur]:S.game,on=()=>con()?S.con.run:S.game.run;
+function play(){
+  const C=con(),p=cur(),P=puz(p),g=p.val,s=ui.sel,h=ui.h,giv=p.giv||digits(p.q),w=ui.walk,o={sel:s,me:g.map((v,i)=>v&&!giv[i]?i:-1),notes:p.notes,pop:ui.pop,hot:ui.hot};
+  let bg=g;
+  if(w){const f=w[ui.wk];Object.assign(o,{sel:null,hi:f.hi,hot:f.hot,x:f.x,notes:f.notes?{...p.notes,...f.notes}:p.notes,anim:1,still:1});if(f.v)o.ghost={i:f.pop,v:f.v},o.sel=f.pop}
+  else if(h)o.hi=h.u?h.u.cells:[h.i,...P.peers[h.i]];
+  else if(s!==null&&!C){o.peer=P.peers[s];if(g[s])o.same=g.map((v,i)=>v===g[s]?i:-1)}
+  const tot=P.cells.length/P.n,shared=/^sam/.test(P.d.t),cnt=v=>g.filter(x=>x===v).length;
+  // in a samurai the shared box lets a number appear 10 to 12 times, so no count is shown there
+  const left=v=>shared?null:P.n-cnt(v),off=!C&&!p.run&&!p.done,fresh=!C&&!p.begun,key=keyOf(P.d);
+  const cover=off?`<div class="cover">${cat(fresh?'happy':'sleep')}<h2>${fresh?dn(P.d):L('Paused','Pauza')}</h2><p>${fresh?rule(key):L(`${kit()} is having a nap. Your time: ${clock(p.t)}`,`${kit()} ma drzemkę. Twój czas: ${clock(p.t)}`)}</p><div class="row">${btn('run',fresh?L('Start now','Start'):L('Keep going','Dalej'),'go')}${fresh?btn('notime',L('No timer','Bez zegara'),'q'):btn('over',L('Start over','Od nowa'),'q')}</div></div>`:'';
+  V.className='fix';
+  const pad=w?`<div class="dots" role="img" aria-label="Step ${ui.wk+1} of ${w.length}">${w.map((_,i)=>`<i class="${i<=ui.wk?'on':''}"></i>`).join('')}</div><div class="nav">${ui.wk?btn('wback',L('Back','Wstecz')):btn('wend',L('I see it now!','Już widzę!'))}${ui.wk<w.length-1?btn('wnext',L('Next','Dalej'),'go'):btn('wend',L('Write it myself','Wpiszę to'),'go')}</div>`:
+  `<div class="keys k${P.n}" style="--k:${P.n}">${range(P.n).map(k=>{const l=left(k+1);return `<button data-a="num:${k+1}" ${l===0&&!C?'disabled':''} aria-label="${k+1}${l===null?'':', '+L(Math.max(0,l)+' left','zostało '+Math.max(0,l))}">${k+1}${l===null?'':`<small>${L(Math.max(0,l)+' left','× '+Math.max(0,l))}</small>`}</button>`}).join('')}</div><div class="tools">${btn('note',ui.note?L('Notes on','Notatki ✓'):L('Notes','Notatki'),'',`aria-pressed="${ui.note}"`)}${btn('erase',L('Erase','Usuń'))}${btn('undo',L('Undo','Cofnij'))}${C?btn('topaper',L('My exam','Egzamin'),'go'):btn('stuck',L('Help','Pomoc'),'go')}</div>`;
+  const head=C?cclock():off||p.free?'':btn('pause',`${ic('pause')}<span id="ck">${clock(p.t)}</span>`,'clk',`aria-label="${L('Pause the timer','Zatrzymaj zegar')}"`);
+  V.innerHTML=top_(C?`${dn(P.d)}, ${pts(PZ[p.q].p)}`:gname(p),(off?'':btn('rule',L('Rule','Zasada')))+head,C?'topaper':'leave')+`<div class="table">${say(w?w[ui.wk].t:off?(fresh?L(`Ready, ${me()}?`,`Gotowe? Zaczynamy, ${me()}!`):L('Take your time.','Bez pośpiechu.')):ui.msg||(C?rule(key):L('Scan first. Tap a square, then a number.','Najpierw skanuj. Dotknij pola, a potem cyfry.')),w?'think':off?'idle':ui.mood,!C&&(w||ui.v))}<div class="stage">${off?cover:board(P,bg,o)}</div><div class="pad" ${off?'inert':''}>${pad}</div></div>`;
+  ui.pop=null;
+}
+const VIEWS={mocks,plan,progress,home,learn,new:fresh,exams,lesson,paper,play,cplay:play};
+function draw(){VIEWS[S.view]();cue();save()}
+function go(view){hush();cueKey='';if(S.view==='play'&&view!=='play'&&S.game&&!S.game.free)S.game.run=false;if(S.con&&!(view==='cplay'||view==='paper'&&S.pid===S.con.pid))S.con.run=false;S.view=view;W.hidden=true;const m=ui.msg;ui=clean();if(view==='play')ui.msg=m||'';draw();scrollTo(0,0)}
+function begin(o){
+  const from=['home','play','lesson'].includes(S.view)?(o.need?'new':'exams'):S.view;S.back=null;
+  S.game={val:o.giv.slice(),notes:o.giv.map(()=>[]),undo:[],t:0,run:false,begun:false,free:false,hints:0,slips:0,proof:{last:0,spot:0,only:0,smart:0},...o,from:o.from||from};
+  ui.msg='';go('play');
+}
+const startQ=q=>begin({q:+q,giv:digits(q),sol:[...PZ[q].s].map(Number),key:null,need:null,from:S.view==='play'?S.game.from:undefined});
+function startNew(k,l){
+  const pool=ofType(k).filter(i=>PZ[i].n>4),q=PZ[pool[Math.floor(Math.random()*pool.length)]],P=build(q),gaps=P.cells.length-[...q.g].filter(x=>x>0).length;
+  const d={t:q.t,n:q.n,W:q.W,H:q.H};for(const x of['reg','grey','dots','path'])if(q[x])d[x]=q[x];
+  const m=l===2&&make(d,gaps+4,true)||make(d,gaps+[-6,0,6][l],false);
+  begin({q:null,d:m.d,giv:m.g,sol:m.sol,key:k+'/'+l,need:[k,l]});
+}
+/* ---------- Writing numbers ---------- */
+const PRAISE=()=>L(['Purrfect!','Great thinking!','You found it!','Sharp eyes!'],['Super!','Świetnie!','Brawo!','Bystre oko!'])[Math.floor(Math.random()*4)];
+const unitOf=(P,i,j)=>{const u=P.units.find(u=>u.cells.includes(i)&&u.cells.includes(j));return u?inU(u):P.d.t==='king'?SAY.aking():SAY.aknight()};
+const snap=p=>{p.undo.push(JSON.stringify([p.val,p.notes]));if(p.undo.length>60)p.undo.shift()};
+function put(v){
+  const C=con(),p=cur(),P=puz(p),i=ui.sel,g=p.val,giv=p.giv||digits(p.q);
+  if(!on()||p.done||ui.walk)return;ui.mood='idle';
+  if(i===null){ui.msg=L('First tap an empty square. Then tap a number.','Najpierw dotknij pustego pola, a potem cyfry.');return draw()}
+  if(giv[i]){ui.msg=L('That number is a clue. It stays there.','Ta cyfra jest wskazówką. Zostaje na miejscu.');return draw()}
+  if(ui.note){
+    if(g[i]){ui.msg=L('This square is full. Erase it first.','To pole jest zajęte. Najpierw usuń cyfrę.');return draw()}
+    snap(p);const a=p.notes[i],k=a.indexOf(v);k<0?a.push(v):a.splice(k,1);ui.msg=k<0?L(`Noted. ${v} might fit here.`,`Zapisane. Może tu pasować ${v}.`):L(`Rubbed out the small ${v}.`,`Mała cyfra ${v} usunięta.`);beep(520);return draw();
+  }
+  if(C){snap(p);g[i]=v;p.notes[i]=[];ui.pop=i;ui.msg=P.cells.every(i=>g[i])?L('Full! Check it, then go back to your exam.','Pełne! Sprawdź i wróć do egzaminu.'):'';beep(560);return draw()}
+  if(g[i]){ui.msg=L('That one is already right. Try an empty square.','Tu już jest dobra cyfra. Wybierz puste pole.');return draw()}
+  ui.hot=[];
+  const clash=P.peers[i].filter(j=>g[j]===v),lk=P.links[i].find(([j,k])=>g[j]&&!(allow(k,bit(g[j]))&bit(v)));
+  if(clash.length||lk){
+    ui.h=null;ui.hot=clash.length?clash:[lk[0]];p.slips++;ui.mood='think';
+    ui.msg=clash.length?L(`There is already a ${v} ${unitOf(P,i,clash[0])}. What else could fit?`,`Cyfra ${v} już jest ${unitOf(P,i,clash[0])}. Co innego pasuje?`):lk[1]==='eq'?L(`Its partner on the line is ${g[lk[0]]}. These two must be equal.`,`W parze na linii jest ${g[lk[0]]}. Obie cyfry muszą być takie same.`):lk[1]==='cons'?L(`A dot joins this square to a ${g[lk[0]]}. The numbers must be in order.`,`Kropka łączy to pole z cyfrą ${g[lk[0]]}. Cyfry muszą być kolejne.`):L(`${v} and ${g[lk[0]]} are in order, so they cannot touch here.`,`${v} i ${g[lk[0]]} to kolejne cyfry, więc nie mogą tu sąsiadować.`);
+    beep(260,220);ui.v=1;draw();return talk(clash.length?P.units.some(u=>u.cells.includes(i)&&u.cells.includes(clash[0]))?[SP.clash(v),inU(P.units.find(u=>u.cells.includes(i)&&u.cells.includes(clash[0])))]:[SP.clash(v),P.d.t==='king'?SAY.aking():SAY.aknight()]:[SAY['c'+lk[1]]()]);
+  }
+  if(v!==p.sol[i]){p.slips++;ui.h=null;ui.mood='think';ui.msg=L(`${v} breaks no rule yet, but it is not the answer. Look for proof first.`,`${v} nie łamie jeszcze zasad, ale to nie ta cyfra. Najpierw poszukaj dowodu.`);beep(260,220);ui.v=1;draw();return talk([SAY.wrong()])}
+  const s=find(P,g,{cell:i});snap(p);
+  ui.v=0;hush();g[i]=v;p.notes[i]=[];P.peers[i].forEach(j=>p.notes[j]=p.notes[j].filter(x=>x!==v));
+  if(p.shown!==i&&s)p.proof[s.via.length?'smart':s.k]++;p.shown=null;
+  ui.mood='happy';ui.msg=s?PRAISE()+' '+(s.via.length?L('That was a hard one!','To było trudne!'):reason(s)):L(`${v} is right! Can you say how you knew?`,`${v} pasuje! Skąd to wiesz?`);
+  ui.h=null;ui.pop=i;beep(523,784);
+  if(P.cells.every(i=>g[i])){p.done=1;p.run=false;draw();return win()}
+  draw();
+}
+function dialog(html){W.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="wt">${html}</div>`;W.hidden=false;W.querySelector('h2').focus()}
+const setLang=k=>{LANG=S.lang=k;document.documentElement.lang=k};
+function stuck(){
+  if(!on())return;const p=S.game,e=ui.sel!==null&&!p.val[ui.sel];
+  dialog(`${cat('think')}<h2 id="wt" tabindex="-1">${L('How can I help?','Jak pomóc?')}</h2><div class="asks">${btn('where',L('Where do I look?','Gdzie patrzeć?'))}${btn('walk',L('Explain the next step','Wyjaśnij następny krok'))}${e?btn('check',L('What fits in my square?','Co pasuje w moim polu?')):''}${btn('marks',L('Write the small notes for me','Zrób za mnie notatki'))}${btn('teachnow',L('Teach me the trick','Naucz mnie tej techniki'))}${btn('morehelp',L('All lessons and tips','Wszystkie lekcje i rady'))}</div>${btn('close',L('Close','Zamknij'),'go')}`);
+}
+function win(){
+  const p=S.game,m=p.hints+p.slips,st=m<=1?3:m<=4?2:1,t=Object.keys(TRICK).filter(k=>p.proof[k]),sec=p.free?null:p.t;
+  const o=p.q!=null?S.rec[p.q]:S.best[p.key],old=o&&o.t!=null?o.t:null,rec=old!==null&&sec!==null&&sec<old,nw={st:Math.max(st,o&&o.st||0),t:sec===null?old:old===null?sec:Math.min(old,sec)};
+  if(p.q!=null)S.rec[p.q]=nw;else S.best[p.key]=nw;
+  jot({k:keyOf(puz(p).d),s:sec,e:p.giv.filter((v,i)=>!v&&puz(p).used[i]).length,m:p.slips,h:p.hints});
+  save();beep(523,659,784,1047);
+  const l=p.q!=null?ofType(keyOf(PZ[p.q])):[],nx=l.find(i=>!S.rec[i]);
+  dialog(`${cat('happy')}<h2 id="wt" tabindex="-1">${L(`Well done, ${me()}!`,`Brawo, ${me()}!`)}</h2><div class="stars" role="img" aria-label="${L(`${st} of 3 stars`,`${st} z 3 gwiazdek`)}">${star(1)+star(st>1)+star(st>2)}</div>${st===3?'':`<p>${L('Fewer mistakes and less help earn more stars.','Mniej błędów i pomocy to więcej gwiazdek.')}</p>`}${sec===null?'':`<p>${L('Your time','Twój czas')}: <b>${clock(sec)}</b>. ${old===null?'':rec?L('A new best!','Nowy rekord!'):L('Your best','Rekord')+': '+clock(old)+'.'}</p>`}${t.length?`<ul>${t.map(k=>`<li><span>${TRICK[k]()}</span><b>${p.proof[k]}</b></li>`).join('')}</ul>`:''}<p>${L('Which number was the hardest to find?','Którą cyfrę było najtrudniej znaleźć?')}</p><div class="row">${p.need?btn('more',L('Another puzzle','Kolejne zadanie'),'go'):nx!==undefined?btn('paperq:'+nx,L('Next puzzle','Następne zadanie'),'go'):''}${btn('leave',L('Finish','Koniec'))}</div>`);
+  talk([SAY.win()]);
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<36;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${Math.random()*100}%;background:${['#ffd166','#e0457b','#ff9dbb','#fff'][i%4]};animation-delay:${Math.random()*.8}s`;document.body.append(b);setTimeout(()=>b.remove(),3600)}
+}
+/* ---------- What each button does ---------- */
+const nextStep=()=>find(puz(S.game),S.game.val);
+const ACT={
+  home(){S.back=null;go('home')},page(v){if(S.view==='home')S.back=null;go(v);if(v==='plan')talk([SAY.plan()])},
+  dates(){const d=when();dialog(`<h2 id="wt" tabindex="-1">${L('Championship dates','Terminy mistrzostw')}</h2><form id="dt"><label>${L('School round','Etap szkolny')}<input type="date" id="d1" value="${d[0]}" required></label><label>${L('Final','Finał')}<input type="date" id="d2" value="${d[1]}" required></label><div class="row"><button class="go">${L('Save','Zapisz')}</button>${btn('close',L('Cancel','Anuluj'))}</div></form>`)},
+  day(y){S.day={y:+y,i:0,s:0,p:0};ACT.daygo()},
+  daygo(){const id=pidOf(S.day.y,ROUNDS[S.day.i]);S.pid=id;if(S.con&&!S.con.done&&S.con.pid===id)return go('paper');S.lim=45;ACT.cgo()},leave(){go(S.game.from||'home')},mute(){S.mute=!S.mute;beep(660);draw()},
+  voice(){S.voice=!S.voice;S.voice?talk(null):hush();draw()},again2(){talk(null,true)},
+  copy(){const t=document.getElementById('bkt'),m=document.getElementById('bkm');t.value=pack();t.select();navigator.clipboard.writeText(t.value).then(()=>m.textContent=L('Copied.','Skopiowane.')).catch(()=>m.textContent=L('Hold the code and choose Copy.','Przytrzymaj kod i wybierz Kopiuj.'))},
+  restore(){const m=document.getElementById('bkm');try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('bkt').value.trim()))));if(!o||typeof o.rec!=='object'||!Array.isArray(o.log)||typeof o.name!=='string')throw 0;KEEP.forEach(k=>{if(k in o)S[k]=o[k]});setLang(S.lang==='pl'?'pl':'en');go('home')}catch(e){m.textContent=L('This code does not work.','Ten kod nie działa.')}},
+  lang(k){hush();setLang(k);draw()},
+  recat(){const w=S.coat;dialog(`<h2 id="wt" tabindex="-1">${L('My kitten','Mój kotek')}</h2><form id="rk"><div class="coats" role="radiogroup" aria-label="${L('Choose a kitten','Wybierz kotka')}">${Object.keys(COATS).map(c=>`<label><input type="radio" name="coat" value="${c}" ${c===w?'checked':''}><img src="${pict0('idle',c)}" alt=""><span>${COATS[c]()}</span></label>`).join('')}</div><label>${L('Name','Imię')}<input id="rki" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" required value="${esc(S.cat||'Mimi')}"></label><div class="row"><button class="go">${L('Save','Zapisz')}</button>${btn('close',L('Cancel','Anuluj'))}</div></form>`)},
+  level(k){S.level=+k;draw()},by(k){S.by=k;draw()},open(k){S.open=S.open===k?'':k;draw()},prac(){S.prac=!S.prac;draw()},
+  resume(){S.back=null;ui.msg=L('Welcome back! Scan again.','Witaj znowu! Skanuj jeszcze raz.');go('play')},
+  learn(i){S.lv=+i;S.step=0;go('lesson')},
+  tip(){S.tip++;draw();talk([L(...TIPS[S.tip%TIPS.length])])},
+  new:k=>startNew(k,S.level),paperq:q=>startQ(q),more(){startNew(...S.game.need)},
+  back(){S.step--;ui.ans=null;draw()},again(){S.step=0;ui.ans=null;draw()},
+  next(){const l=les(S.lv),N=l.f.length+l.q.length;ui.ans=null;S.step++;beep(600);if(S.step>=N){if(!S.les[S.lv])jot({l:S.lv});S.les[S.lv]=1;S.step=0;if(S.back)return ACT.resume();const g=LES[S.lv].go;if(!g)return go('exams');return startNew(...g)}draw()},
+  ans(i){const l=les(S.lv),x=l.q[S.step-l.f.length];ui.n=(ui.n||0)+1;ui.ans={ok:+i===x.a};beep(...(ui.ans.ok?[523,784]:[260,220]));draw()},
+  run(){const p=S.game;p.run=p.begun=true;beep(523,784);draw()},notime(){S.game.free=true;ACT.run()},pause(){S.game.run=false;ui.walk=null;draw()},
+  over(){const p=S.game;Object.assign(p,{val:p.giv.slice(),notes:p.giv.map(()=>[]),undo:[],t:0,hints:0,slips:0,begun:false,proof:{last:0,spot:0,only:0,smart:0}});ui=clean();draw()},
+  num:v=>put(+v),note(){ui.note=!ui.note;ui.msg=ui.note?L('Notes on. Tap small numbers that might fit.','Notatki włączone. Dotknij cyfr, które mogą pasować.'):L('Notes off. Now you write big numbers.','Notatki wyłączone. Teraz wpisujesz duże cyfry.');draw()},
+  erase(){const p=cur(),i=ui.sel,giv=p.giv||digits(p.q);if(i===null||p.done)return;ui.hot=[];if(giv[i])ui.msg=L('That number is a clue. It stays there.','Ta cyfra jest wskazówką. Zostaje na miejscu.');else if(p.val[i]||p.notes[i].length){snap(p);p.val[i]=0;p.notes[i]=[];ui.h=null;ui.msg=L('All clean.','Usunięte.')}draw()},
+  undo(){const p=cur();if(p.done)return;ui.hot=[];ui.h=null;if(p.undo.length){[p.val,p.notes]=JSON.parse(p.undo.pop());ui.msg=L('One step back.','Krok wstecz.')}else ui.msg=L('Nothing to undo yet.','Nie ma czego cofnąć.');draw()},
+  rule(){ui.walk=null;ui.h=null;ui.mood='think';ui.msg=rule(keyOf(puz(cur()).d));ui.v=!con();draw();if(!con())talk([ui.msg])},
+  stuck,close(){W.hidden=true;V.querySelector('[data-a=stuck],[data-a=hand]')?.focus()},
+  where(){W.hidden=true;const s=nextStep();ui.hot=[];ui.h=s;ui.mood='think';ui.msg=s.via.length?L('Look here, but cross out first. Find a locked number or a pair.','Spójrz tutaj, ale najpierw skreślaj. Znajdź zablokowaną cyfrę albo parę.'):s.u?L('Look at the glowing squares. One number has only one spot there.','Spójrz na podświetlone pola. Jedna cyfra ma tam tylko jedno miejsce.'):L('The glowing lines cross at one square. Test it.','Podświetlone linie krzyżują się w jednym polu. Sprawdź je.');beep(660);ui.v=1;draw();talk([s.via.length?SAY.where1():s.u?SAY.where2():SAY.where3()])},
+  walk(){W.hidden=true;const p=S.game,s=nextStep();p.hints++;p.shown=s.i;ui=clean();ui.walk=walk(puz(p),p.val,s);beep(660);draw()},
+  wnext(){ui.wk++;beep(600);draw()},wback(){ui.wk--;draw()},
+  wend(){const f=ui.walk[ui.wk];const last=ui.wk===ui.walk.length-1;if(!last){S.game.shown=null}ui=clean();if(last){ui.sel=f.pop;ui.msg=L(`Tap ${f.v} to write it.`,`Dotknij ${f.v}, aby wpisać.`);talk([SAY.write()])}else ui.msg=L('Go for it!','Do dzieła!');draw()},
+  check(){const p=S.game,i=ui.sel,c=cands(puz(p),p.val,i);W.hidden=true;ui.h=null;ui.hot=[];ui.mood='think';ui.msg=c.length===1?L('Only one number fits in your yellow square. Which one?','W żółtym polu pasuje tylko jedna cyfra. Która?'):L(`These still fit there: ${list(c)}. `,`Nadal pasują tam: ${list(c)}. `)+(c.length===2?L('Write both as notes.','Zapisz obie jako notatki.'):L('Try another square first.','Najpierw sprawdź inne pole.'));ui.v=1;draw();talk([SAY[c.length<3?'fit'+c.length:'fit3']()])},
+  marks(){const p=S.game,P=puz(p),c=marks(P,p.val);W.hidden=true;snap(p);P.cells.forEach(i=>p.notes[i]=p.val[i]?[]:vals(c[i]));ui.h=null;ui.msg=L('Done! Look for single notes, pairs and locked numbers.','Gotowe! Szukaj pojedynczych notatek, par i zablokowanych cyfr.');ui.v=1;draw();talk([SAY.marks()])},
+  teachnow(){const p=S.game,s=nextStep(),k=s.via.map(e=>e.k),t=puz(p).d.t;S.back='play';S.lv=k.some(x=>x==='pair'||x==='hidden'||x==='triple')?3:k.some(x=>x==='locked'||x==='seen'||x==='try')?2:t!=='classic'?lesOf(t):s.k==='only'?1:0;S.step=0;go('lesson')},
+  morehelp(){S.back='play';go('learn')},
+  paper(i){S.pid=+i;go('paper')},opencon(){S.pid=S.con.pid;go('paper')},lim(m){S.lim=+m;draw()},
+  cstart(){if(S.con&&!S.con.done&&S.con.pid!==S.pid){const o=PAPERS[S.con.pid];return dialog(`<h2 id="wt" tabindex="-1">${L('Start a new exam?','Zacząć nowy egzamin?')}</h2><p>${L(`Your open exam (${pname(o)}) will close without a score.`,`Otwarty egzamin (${pname(o)}) zamknie się bez wyniku.`)}</p><div class="row">${btn('cgo',L('Start','Zacznij'),'go')}${btn('close',L('Go back','Wróć'))}</div>`)}ACT.cgo()},
+  cgo(){const p=PAPERS[S.pid];S.con={pid:S.pid,lim:S.lim,t:0,run:true,done:false,cur:0,games:p.q.map(q=>({q,val:digits(q),notes:digits(q).map(()=>[]),undo:[]}))};beep(523,784);go('paper');talk([SAY.luck()])},
+  cagain(){S.con=null;go('paper')},crun(){S.con.run=true;go('paper')},cpause(){S.con.run=false;S.pid=S.con.pid;go('paper')},cquit(){S.con=null;S.day=null;go('paper')},
+  cq(k){S.con.cur=+k;go('cplay')},topaper(){S.pid=S.con.pid;go('paper')},
+  hand(){const e=S.con.games.filter(g=>puz(g).cells.some(i=>!g.val[i])).length;dialog(`${cat('think')}<h2 id="wt" tabindex="-1">${L('Hand in your exam?','Oddać egzamin?')}</h2><p>${e?L('Not finished','Nieskończone')+': '+puzzles(e):L('Every puzzle is full. Did you check them?','Wszystkie zadania są pełne. Czy są sprawdzone?')}</p><div class="row">${btn('handok',L('Hand in','Oddaj'),'go')}${btn('close',L('Keep working','Pracuję dalej'))}</div>`)},
+  handok(){handin(false)}
+};
+function tap(i){
+  if(S.view==='lesson'){const l=les(S.lv),x=l.q[S.step-l.f.length];if(!x||!x.tap||ui.ans&&ui.ans.ok)return;ui.n=(ui.n||0)+1;ui.ans={ok:x.tap.includes(i),i};beep(...(ui.ans.ok?[523,784]:[260,220]));return draw()}
+  if(S.view!=='play'&&!con()||cur().done||ui.walk)return;
+  ui.sel=i;ui.hot=[];ui.mood='idle';draw();
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]'),b=e.target.closest('[data-a]');
+  if(c){tap(+c.dataset.c);V.querySelector(`[data-c="${c.dataset.c}"]`)?.focus({preventScroll:true})}
+  else if(b){const a=b.dataset.a,[k,...x]=a.split(':');ACT[k](x.join(':'));if(W.hidden)V.querySelector(`[data-a="${a}"]`)?.focus({preventScroll:true})}
+  else if(e.target===W&&W.querySelector('[data-a=close]'))ACT.close();
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=[...f.querySelectorAll('input')].map(i=>i.value.trim());if(!v[0])return;beep(523,659,784);if(f.id==='dt'){S.dates=v[1]&&v[1]>v[0]?v:[v[0],iso(new Date(+new Date(v[0]+'T12:00')+40*864e5))];return go('plan')}S.cat=f.querySelector('#rki').value.trim()||'Mimi';S.coat=f.querySelector('[name=coat]:checked').value;warm();go('home')});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!W.hidden&&W.querySelector('[data-a=close]'))return ACT.close();
+  if(S.view!=='play'&&!con()||!on()||!W.hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+  const P=puz(cur()),d={ArrowUp:-P.W,ArrowDown:P.W,ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(d){e.preventDefault();let t=ui.sel===null?P.cells[0]:ui.sel;if(ui.sel!==null){const j=t+d;if(j>=0&&j<P.N&&P.used[j]&&(Math.abs(d)>1||Math.floor(j/P.W)===Math.floor(t/P.W)))t=j}tap(t);V.querySelector(`[data-c="${t}"]`)?.focus()}
+  else if(+e.key>=1&&+e.key<=P.n)put(+e.key);
+  else if(e.key==='Backspace'||e.key==='Delete')ACT.erase();
+  else if(e.key==='n')ACT.note();
+  else if(e.key==='p')con()?ACT.cpause():S.game.free||ACT.pause();
+});
+/* ---------- Clocks: they run only while on screen, and pause by themselves when the page is hidden ---------- */
+setInterval(()=>{
+  if(document.hidden)return;const c=S.con,p=S.game,k=document.getElementById('ck');
+  if(c&&c.run&&(S.view==='paper'&&S.pid===c.pid||con())){c.t++;if(k)k.textContent=clock(lim(c));if(c.lim&&c.t>=c.lim*60)return handin(true);if(c.t%5===0)save()}
+  else if(S.view==='play'&&p&&p.run&&!p.free&&!p.done){p.t++;if(k)k.textContent=clock(p.t);if(p.t%5===0)save()}
+},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;const p=S.game,c=S.con;if(S.view==='play'&&p&&p.run&&!p.free){ui.walk=null;p.run=false;W.hidden=true;draw()}else if(c&&c.run){c.run=false;if(S.view==='paper'||con()){S.pid=c.pid;go('paper')}}});
+const warm=()=>{for(const m of['idle','blink','happy','think','sleep'])new Image().src=pict0(m)};
+/* ---------- Boot ---------- */
+function boot(d){
+  let o=d&&d.papers?d:null;
+  if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!o)try{const w=JSON.parse(localStorage.getItem('sudoku-detective-1'));if(w&&w.name)o={name:w.name,cat:w.cat||'',papers:{}}}catch(e){}
+  if(o&&o.papers)S={...S,...o};
+  setLang(S.lang||(/^pl/i.test(navigator.language)?'pl':'en'));ui=clean();
+  const p=S.game;if(p&&!p.from)p.from=p.q!=null?'exams':'new';
+  if(p&&!p.free&&!p.done)p.run=false;if(!VIEWS[S.view])S.view='home';if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.ex))S.ex=[];if(S.con)S.con.run=false;
+  S.name='Sara';if(!COATS[S.coat])S.coat='ginger';warm();if(!Array.isArray(S.days))S.days=[];if(!d||!d.papers)S.view='home';
+  if(S.view==='play'&&(!p||p.done))S.view='home';
+  if(S.view==='cplay')S.view='paper';
+  ui.msg=L('Welcome back! Scan again.','Witaj znowu! Skanuj jeszcze raz.');const had=o&&o.at||0;draw();
+  if(!ready)second().then(x=>{ready=true;if(x&&x.papers&&(x.at||0)>had){x.view='home';boot(x)}else save()});
+}
+// Browsers allow sound only after a tap, so the first tap wakes the player up and fetches the voice
+document.addEventListener('pointerup',()=>{loadVoice();if(!au.src){au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';au.play().catch(()=>{})}},{once:true});
+// Ask the browser to keep the saved progress
+document.addEventListener('pointerup',()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}},{once:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();save()}});
+
+boot();
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>

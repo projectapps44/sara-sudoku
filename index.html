@@ -175,7 +175,7 @@ body.talk .say .cat{animation:nodd .7s ease-in-out infinite;transform-origin:50%
 .days div:hover::after{content:attr(data-tip);position:absolute;bottom:100%;background:var(--ink);color:light-dark(#fff,#35182b);border-radius:10px;padding:4px 10px;font-size:14px;white-space:nowrap;z-index:2}.days div:nth-child(-n+3)::after{left:0}.days div:nth-child(n+12)::after{right:0}
 .imp,.exs{list-style:none;margin:0;padding:0;display:grid;gap:8px}.imp li{display:grid;grid-template-columns:46px minmax(0,1fr) 52px minmax(0,1.6fr);gap:14px;align-items:center;background:var(--soft);border-radius:20px;padding:10px 16px}.imp .mini{height:44px;width:44px}.imp b{font:500 18px/1.2 Fredoka,sans-serif}.imp div{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:flex-end}.tr{display:inline-flex;align-items:center;gap:6px;font-size:15px}.tr svg{width:13px;fill:var(--ink)}.tr.up svg{fill:light-dark(#1f7a4d,#6fd6a2)}.tr.dn svg{fill:var(--red)}
 .exs li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 80px;gap:14px;align-items:center;padding:6px 0}.exs small{display:block;font-size:14px}.exs .bar{width:100%;border-radius:4px;height:14px}.exs .bar i{border-radius:0 4px 4px 0}.exs b{text-align:right}
-.bk{padding:0 20px 18px;display:grid;gap:12px}textarea{width:100%;font:14px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px;word-break:break-all;font-size:16px}.bk button:not(.go){background:var(--paper)}.sheet .acc{margin-top:24px}.acc+.acc{margin-top:0!important}
+.bk{padding:0 20px 18px;display:grid;gap:12px}textarea{width:100%;font:14px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px;word-break:break-all;font-size:16px}.bk label{display:grid;gap:6px}.bk input{width:100%;min-height:48px;font:600 17px Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:8px 14px}.bk p{overflow-wrap:anywhere}.bk button:not(.go){background:var(--paper)}.sheet .acc{margin-top:24px}.acc+.acc{margin-top:0!important}
 @media(max-width:560px){.sts{grid-template-columns:repeat(2,minmax(0,1fr))}.imp li{grid-template-columns:40px minmax(0,1fr) 40px}.imp div{grid-column:2/4;justify-content:flex-start}.exs li{grid-template-columns:minmax(0,1fr) 70px}.exs .bar{grid-column:1/3;grid-row:2}.hbar{flex-wrap:wrap}.two2 .wide{min-width:0;flex:1}.re{margin-left:6px}.days{gap:3px}}
 .tiles+h3{margin-top:24px}.sheet .tip{margin:0 0 8px;grid-template-columns:110px minmax(0,1fr)}.tip>div{display:flex;align-items:center;justify-content:space-between;gap:16px}.sheet .tip p{margin:0;min-height:0}.tip button{flex:none}
 @media(max-width:560px){.tip>div{flex-direction:column;align-items:flex-start;gap:10px}.sheet .tip{grid-template-columns:80px minmax(0,1fr)}}
@@ -890,7 +890,7 @@ function exams(){
 }
 /* ---------- Progress. S.log keeps one line per solved puzzle: d day, k type, s seconds, e empty squares, m mistakes, h helps, c contest ---------- */
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
-const jot=e=>{S.log.push({d:day(),...e});if(S.log.length>1500)S.log.shift()};
+const jot=e=>{S.log.push({d:day(),...e});if(S.log.length>1500)S.log.shift();soon()};
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const CORE=['classic6','classic9','irr6','diag6','sam6'];
 function stats(){
@@ -929,10 +929,124 @@ function progress(){
   <h3>${L('Puzzles each day','Zadania każdego dnia')}</h3><div class="days" role="img" aria-label="${D.filter(x=>x[1]).map(([d,n])=>`${dayFull(d)}: ${n}`).join(', ')||L('No puzzles yet','Jeszcze nic')}">${D.map(([d,n])=>`<div data-tip="${dayFull(d)}: ${puzzles(n)}"><em>${n||''}</em><i style="height:${n/mx*100}%"></i><span>${dayName(d)}</span></div>`).join('')}</div>
   <h3>${L('How I am improving','Jak mi idzie')}</h3>${known.length?`<ul class="imp">${known.map(row).join('')}</ul><p class="note">${L('Speed is the time for one empty square. The first puzzles are compared with the latest ones.','Tempo to czas na jedno puste pole. Porównujemy pierwsze zadania z ostatnimi.')}</p>`:`<p>${L('Solve a few puzzles and your progress will show here.','Rozwiąż kilka zadań, a tutaj pojawią się postępy.')}</p>`}
   ${S.ex.length?`<h3>${L('Exam scores','Wyniki egzaminów')}</h3><ul class="exs">${S.ex.slice(-8).reverse().map(e=>`<li><span>${pname(PAPERS[e.pid])}<small>${dayFull(e.d)}</small></span><span class="bar"><i style="width:${e.s/e.p*100}%"></i></span><b>${e.s} / ${e.p}</b></li>`).join('')}</ul>`:''}
-  <div class="acc${S.open==='bk'?' on':''}"><button type="button" data-a="open:bk" aria-expanded="${S.open==='bk'}"><b>${L('For parents: backup','Dla rodziców: kopia')}</b></button>${S.open==='bk'?`<div class="bk"><p>${L('Progress lives in this browser. Copy this code and keep it safe, or paste a code to bring progress back.','Postępy są w tej przeglądarce. Skopiuj ten kod i zachowaj go albo wklej kod, aby przywrócić postępy.')}</p><textarea id="bkt" rows="3" spellcheck="false" aria-label="${L('Progress code','Kod postępów')}">${pack()}</textarea><div class="row">${btn('copy',L('Copy','Kopiuj'),'go')}${btn('restore',L('Bring back from code','Przywróć z kodu'))}</div><p id="bkm" aria-live="polite"></p></div>`:''}</div>`);
+  <div class="acc${S.open==='bk'?' on':''}"><button type="button" data-a="open:bk" aria-expanded="${S.open==='bk'}"><b>${L('For parents: backup','Dla rodziców: kopia')}</b></button>${S.open==='bk'?`<div class="bk"><p>${L('Progress lives in this browser. Copy this code and keep it safe, or paste a code to bring progress back.','Postępy są w tej przeglądarce. Skopiuj ten kod i zachowaj go albo wklej kod, aby przywrócić postępy.')}</p><textarea id="bkt" rows="3" spellcheck="false" aria-label="${L('Progress code','Kod postępów')}">${pack()}</textarea><div class="row">${btn('copy',L('Copy','Kopiuj'),'go')}${btn('restore',L('Bring back from code','Przywróć z kodu'))}</div><p id="bkm" aria-live="polite"></p></div>`:''}</div>${ghBox()}`);
 }
 const KEEP=['dates','days','lang','name','cat','coat','les','rec','papers','best','log','ex','voice','mute'];
 const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))));
+/* ---------- Sending progress to a private GitHub repository (parents turn this on) ----------
+   The key is kept on this device only. It is never part of the progress data, the backup code or the files that are sent. */
+const GK='sara-github',REPO='projectapps44/sara-progress';
+let gh=null,ghState='',ghBusy=false,ghTimer=0;
+try{gh=JSON.parse(localStorage.getItem(GK))}catch(e){}
+const ghSave=()=>{const t=gh?JSON.stringify(gh):'';try{t?localStorage.setItem(GK,t):localStorage.removeItem(GK)}catch(e){}return store.then(d=>{try{if(d){const o=d.transaction('s','readwrite').objectStore('s');t?o.put(t,'gh'):o.delete('gh')}}catch(e){}})};
+if(SITE&&!gh)store.then(d=>{if(!d)return;const q=d.transaction('s').objectStore('s').get('gh');q.onsuccess=()=>{if(!gh&&q.result){gh=JSON.parse(q.result);ghSave();soon(3000)}}}).catch(()=>{});
+const b64=t=>btoa(unescape(encodeURIComponent(t))),un64=t=>decodeURIComponent(escape(atob(t.replace(/\s/g,''))));
+const SENT=KEEP.filter(k=>!['lang','voice','mute'].includes(k)),sig=()=>{let h=5381;for(const c of JSON.stringify(SENT.map(k=>S[k])))h=(h*33^c.charCodeAt(0))>>>0;return h};
+const weight=o=>o?(o.log||[]).length+(o.ex||[]).length+Object.keys(o.rec||{}).length+Object.keys(o.les||{}).length:0;
+const good=o=>o&&typeof o.rec==='object'&&o.rec&&Array.isArray(o.log)&&typeof o.name==='string';
+const fill=o=>{KEEP.forEach(k=>{if(k in o)S[k]=o[k]});setLang(S.lang==='pl'?'pl':'en')};
+async function api(path,body){
+  const r=await fetch(`https://api.github.com/repos/${gh.repo}${path}`,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+gh.key,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(r.status===404&&path.startsWith('/contents/')&&!body)return null;
+  if(!r.ok)throw r.status;return r.json();
+}
+const putFile=(f,t,old,m)=>api('/contents/'+f,{message:m,content:b64(t),...(old?{sha:old.sha}:{})});
+// force: this device's progress replaces what is stored. Otherwise nothing better is ever overwritten.
+async function send(force){
+  if(!SITE||!gh||ghBusy||!ready)return;if(!force&&gh.sig===sig())return ghShow(ghState==='choose'?'choose':'ok');
+  if(!navigator.onLine)return ghShow('off');
+  ghBusy=true;ghShow('busy');
+  try{
+    if(!(await api('')).private)throw'public';
+    const old=await api('/contents/progress.json');let was=null;if(old)try{was=JSON.parse(un64(old.content))}catch(e){}
+    const wd=was&&good(was.data)?was.data:null;
+    if(wd&&!force&&weight(wd)&&(was.dev!==gh.dev||weight(wd)>weight(S))){gh.old=wd;return ghShow('choose')}
+    const s=sig(),n=S.log.filter(e=>e.k).length,msg=`${n} ${n===1?'puzzle':'puzzles'} solved`;
+    await putFile('progress.json',JSON.stringify({app:'sara-sudoku',dev:gh.dev,at:new Date().toISOString(),data:Object.fromEntries(KEEP.map(k=>[k,S[k]]))}),old,msg);
+    await putFile('README.md',report(),await api('/contents/README.md'),msg);
+    delete gh.old;gh.sig=s;gh.sent=Date.now();ghSave();ghShow('ok');
+  }catch(e){ghShow(e===401?'key':e==='public'?'public':e===403||e===404?'deny':e===409||e===422?'retry':typeof e==='number'?'busy2':'off')}
+  finally{ghBusy=false}
+}
+const soon=(t=2000)=>{clearTimeout(ghTimer);ghTimer=setTimeout(()=>send(),t)};
+const ghText=()=>({ok:gh&&gh.sent?L('Last sent: ','Ostatnio wysłano: ')+new Intl.DateTimeFormat(LANG,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(gh.sent)):'',busy:L('Sending…','Wysyłam…'),off:L('No internet right now. It will be sent later by itself.','Brak internetu. Postępy wyślą się później same.'),key:L('GitHub did not accept the key. It may be incomplete or out of date.','GitHub nie przyjął klucza. Może być niepełny albo nieaktualny.'),deny:L('The key cannot open this repository. Check its name, and that the key has Contents: Read and write.','Klucz nie otwiera tego repozytorium. Sprawdź nazwę oraz uprawnienie Contents: Read and write.'),public:L('This repository is public, so nothing was sent. Make it private first.','To repozytorium jest publiczne, więc nic nie wysłano. Najpierw ustaw je jako prywatne.'),retry:L('Trying again soon.','Zaraz spróbuję jeszcze raz.'),busy2:L('GitHub has a problem right now. It will be sent later by itself.','GitHub ma teraz problem. Postępy wyślą się później same.')}[ghState||'ok']||'');
+function ghShow(k){const ch=k==='choose'||ghState==='choose';ghState=k;const m=document.getElementById('ghm');if(ch&&k!=='busy'&&m)return draw();if(m)m.textContent=ghText()}
+const ghBox=()=>!SITE?'':`<div class="acc${S.open==='gh'?' on':''}"><button type="button" data-a="open:gh" aria-expanded="${S.open==='gh'}"><b>${L('For parents: follow progress on GitHub','Dla rodziców: postępy na GitHubie')}</b></button>${S.open!=='gh'?'':!gh?`<div class="bk"><p>${L('After each puzzle, progress is sent to your private GitHub repository. The key stays on this device.','Po każdym zadaniu postępy trafiają do prywatnego repozytorium na GitHubie. Klucz zostaje na tym urządzeniu.')}</p><label>${L('Private repository','Prywatne repozytorium')}<input id="ghr" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="${REPO}"></label><label>${L('Key (starts with github_pat_)','Klucz (zaczyna się od github_pat_)')}<input id="ghk" type="password" autocomplete="off" spellcheck="false"></label><div class="row">${btn('ghon',L('Connect','Połącz'),'go')}</div><p id="ghm" aria-live="polite"></p></div>`
+  :ghState==='choose'&&gh.old?`<div class="bk"><p><b>${L('GitHub already has saved progress.','Na GitHubie są już zapisane postępy.')}</b> ${L(`Saved there: ${puzzles(gh.old.log.filter(e=>e.k).length)}. On this device: ${puzzles(S.log.filter(e=>e.k).length)}.`,`Zapisane tam: ${puzzles(gh.old.log.filter(e=>e.k).length)}. Na tym urządzeniu: ${puzzles(S.log.filter(e=>e.k).length)}.`)}</p><div class="row">${btn('ghget',L('Bring it back to this device','Przywróć na to urządzenie'),'go')}${btn('ghput',L('Keep this device’s progress','Zostaw postępy z tego urządzenia'))}${btn('ghoff',L('Disconnect','Rozłącz'))}</div><p id="ghm" aria-live="polite"></p></div>`
+  :`<div class="bk"><p>${L('Connected to','Połączono z')} <b>${esc(gh.repo)}</b></p><p id="ghm" aria-live="polite">${ghText()}</p><div class="row">${btn('ghnow',L('Send now','Wyślij teraz'),'go')}${btn('ghoff',L('Disconnect','Rozłącz'))}</div></div>`}</div>`;
+const GHACT={
+  async ghon(){
+    const m=document.getElementById('ghm'),key=document.getElementById('ghk').value.trim(),repo=document.getElementById('ghr').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/*$/,'');
+    if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return m.textContent=L('Write the repository as name/repository.','Wpisz repozytorium jako nazwa/repozytorium.');
+    if(!/^github_pat_\w+$/.test(key))return m.textContent=L('Use a fine-grained key. It starts with github_pat_ and opens only one repository.','Użyj klucza „fine-grained”. Zaczyna się od github_pat_ i otwiera tylko jedno repozytorium.');
+    gh={repo,key,dev:Math.random().toString(36).slice(2,10)};ghState='';await send();
+    if(['key','deny','public'].includes(ghState)){const t=ghText();gh=null;ghState='';if(document.getElementById('ghm'))document.getElementById('ghm').textContent=t;return}
+    ghSave();if(S.view==='progress')draw();
+  },
+  ghnow(){delete gh.sig;send()},
+  ghoff(){gh=null;ghState='';ghSave();draw()},
+  ghget(){const o=gh.old;if(!o)return;fill(o);delete gh.old;draw();send(true)},
+  ghput(){send(true)}
+};
+/* The page a parent reads on GitHub. Always in English. */
+function report(){
+  const was=LANG;LANG='en';
+  try{
+    const s=stats(),now=new Date(),tm=x=>x>=3600?`${Math.floor(x/3600)} h ${Math.round(x%3600/60)} min`:`${Math.round(x/60)} min`,t1=x=>x.toFixed(1),pct=x=>Math.round(x*100)+'%';
+    const sec=l=>l.reduce((a,e)=>a+(e.s||0),0),ext=l=>l.reduce((a,e)=>a+(e.t||0),0);
+    const days=[...new Set([...S.log,...S.ex].map(e=>e.d))].sort(),paper=y=>PAPERS.map((p,i)=>i).filter(i=>!!PAPERS[i].y===y),sat=y=>paper(y).filter(i=>S.papers[i]).length;
+    const date=d=>new Intl.DateTimeFormat('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date(d+'T12:00'));
+    const rows=s.types.filter(t=>t.n).map(t=>{const l=s.solved.filter(e=>e.k===t.k&&!e.c),q=l.slice(-5),f=q.filter(e=>e.s!=null);
+      return{t,mis:q.length?avg(q.map(e=>e.m)):null,hlp:q.length?avg(q.map(e=>e.h)):null,pace:f.length?avg(f.map(e=>e.s/e.e)):null}});
+    const hard=rows.filter(r=>r.mis!=null&&r.mis+r.hlp>=2).sort((a,b)=>b.mis+b.hlp-a.mis-a.hlp).slice(0,3),slow=rows.filter(r=>r.t.up!=null&&r.t.up<=-5),none=CORE.filter(k=>!rows.some(r=>r.t.k===k));
+    const last=range(14).map(i=>day(i)).map(d=>({d,l:s.solved.filter(e=>e.d===d),x:S.ex.filter(e=>e.d===d)})).filter(r=>r.l.length||r.x.length);
+    const trend=t=>t.up==null?'needs 4 timed puzzles':Math.abs(t.up)<5?'same':t.up>0?`${t.up}% faster`:`${-t.up}% slower`;
+    const [d1,d2]=when(),left=d=>{const n=away(d);return n>0?`in ${n} ${n===1?'day':'days'}`:n===0?'today':'done'};
+    return`# Sara’s sudoku progress
+
+Last update from the iPad: **${new Intl.DateTimeFormat('en',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(now)}**
+
+| | |
+|---|---|
+| Puzzles solved | **${s.solved.length}** |
+| Time on puzzles | **${tm(sec(S.log))}** |
+| Time in exams | **${tm(ext(S.ex))}** |
+| Days played | **${days.length}**, ${s.streak} in a row now |
+| Lessons done | **${Object.keys(S.les).length} of ${LES.length}** |
+| Past exam rounds done | **${sat(true)} of ${paper(true).length}** |
+| Mock exams done | **${sat(false)} of ${paper(false).length}** |
+| School round | ${date(d1)}${S.dates?'':' (estimate)'}, ${left(d1)} |
+| Final | ${date(d2)}${S.dates?'':' (estimate)'}, ${left(d2)} |
+
+## What to practise
+
+- **Next:** ${tn(s.next)}
+${hard.length?`- **Most mistakes and help lately:** ${hard.map(r=>tn(r.t.k)).join(', ')}\n`:''}${slow.length?`- **Getting slower:** ${slow.map(r=>tn(r.t.k)).join(', ')}\n`:''}${none.length?`- **Main types not tried yet:** ${none.map(tn).join(', ')}\n`:''}
+## Puzzle types
+
+${rows.length?`Mistakes, help and speed are averages from the last 5 puzzles solved outside exams. Speed is the time for one empty square. The change compares her first puzzles with her latest.
+
+| Type | Solved | Mistakes | Help used | Seconds per square | Speed change |
+|---|--:|--:|--:|--:|---|
+${rows.map(r=>`| ${tn(r.t.k)} | ${r.t.n} | ${r.mis==null?'–':t1(r.mis)} | ${r.hlp==null?'–':t1(r.hlp)} | ${r.pace==null?'–':t1(r.pace)} | ${trend(r.t)} |`).join('\n')}`:'No puzzles solved yet.'}
+
+## Exams
+
+${S.ex.length?`| Day | Exam | Points | Score | Time |
+|---|---|--:|--:|--:|
+${S.ex.slice(-20).reverse().map(e=>`| ${date(e.d)} | ${pname(PAPERS[e.pid])} | ${e.s} of ${e.p} | ${pct(e.s/e.p)} | ${e.t==null?'–':clock(e.t)} |`).join('\n')}${S.ex.length>20?'\n\nThe latest 20 are shown.':''}`:'No exams yet.'}
+${S.days.length?`\n### Championship days\n\n| Day | Year of papers | Points | Score |\n|---|---|--:|--:|\n${S.days.slice(-10).reverse().map(e=>`| ${date(e.d)} | ${e.y} | ${e.s} of ${e.p} | ${pct(e.s/e.p)} |`).join('\n')}\n`:''}
+## Last 14 days
+
+${last.length?`| Day | Puzzles | Time on puzzles | Exams |
+|---|--:|--:|--:|
+${last.map(r=>`| ${date(r.d)} | ${r.l.length} | ${tm(sec(r.l))} | ${r.x.length} |`).join('\n')}`:'Nothing in the last 14 days.'}
+
+---
+The game writes this page by itself. \`progress.json\` is the backup, so please do not edit it. Older versions are under **Commits**.
+`}finally{LANG=was}
+}
+if(SITE){setInterval(()=>{if(gh&&!document.hidden&&ghState!=='choose'&&!['key','deny','public'].includes(ghState))send()},60000);addEventListener('online',()=>soon(1500))}
 /* ---------- Lessons and help pages ---------- */
 const LC={},les=i=>LC[LANG+i]=LC[LANG+i]||LES[i].make();
 function lesson(){
@@ -964,7 +1078,7 @@ function handin(over){
   c.games.forEach(g=>{const q=PZ[g.q],P=PB(g.q),f=P.cells.filter(i=>g.val[i]),bad=f.some(i=>g.val[i]!==+q.s[i]);g.ok=!bad&&f.length===P.cells.length;g.bad=bad;g.got=g.ok?q.p:!bad&&P.cells.length>36&&f.length*2>=P.cells.length&&g.val.join('')!==q.g?Math.floor(q.p/2):0;c.score+=g.got;if(g.ok)S.rec[g.q]=S.rec[g.q]||{}});
   if(S.day&&c.pid===pidOf(S.day.y,ROUNDS[S.day.i])){S.day.s+=c.score;S.day.p+=p.pts;S.day.i++;c.day={...S.day};if(S.day.i===4){S.days.push({d:day(),y:S.day.y,s:S.day.s,p:S.day.p});S.day=null}}
   const b=S.papers[c.pid];if(!b||c.score>b.s||c.score===b.s&&c.t<b.t)S.papers[c.pid]={s:c.score,t:c.t};
-  S.ex.push({d:day(),pid:c.pid,s:c.score,p:p.pts,t:c.t});if(S.ex.length>200)S.ex.shift();c.games.forEach(g=>g.ok&&jot({k:keyOf(PZ[g.q]),s:null,e:1,m:0,h:0,c:1}));S.pid=c.pid;beep(523,659,784,1047);go('paper');talk([c.day&&c.day.i===4?SAY.dayend():SAY.done()]);
+  S.ex.push({d:day(),pid:c.pid,s:c.score,p:p.pts,t:c.t});if(S.ex.length>200)S.ex.shift();soon();c.games.forEach(g=>g.ok&&jot({k:keyOf(PZ[g.q]),s:null,e:1,m:0,h:0,c:1}));S.pid=c.pid;beep(523,659,784,1047);go('paper');talk([c.day&&c.day.i===4?SAY.dayend():SAY.done()]);
 }
 /* ---------- Playing: p is the open puzzle, either for practice or part of a contest paper ---------- */
 const con=()=>S.view==='cplay',cur=()=>con()?S.con.games[S.con.cur]:S.game,on=()=>con()?S.con.run:S.game.run;
@@ -1050,14 +1164,14 @@ function win(){
 }
 /* ---------- What each button does ---------- */
 const nextStep=()=>find(puz(S.game),S.game.val);
-const ACT={
+const ACT={...GHACT,
   home(){S.back=null;go('home')},page(v){if(S.view==='home')S.back=null;go(v);if(v==='plan')talk([SAY.plan()])},
   dates(){const d=when();dialog(`<h2 id="wt" tabindex="-1">${L('Championship dates','Terminy mistrzostw')}</h2><form id="dt"><label>${L('School round','Etap szkolny')}<input type="date" id="d1" value="${d[0]}" required></label><label>${L('Final','Finał')}<input type="date" id="d2" value="${d[1]}" required></label><div class="row"><button class="go">${L('Save','Zapisz')}</button>${btn('close',L('Cancel','Anuluj'))}</div></form>`)},
   day(y){S.day={y:+y,i:0,s:0,p:0};ACT.daygo()},
   daygo(){const id=pidOf(S.day.y,ROUNDS[S.day.i]);S.pid=id;if(S.con&&!S.con.done&&S.con.pid===id)return go('paper');S.lim=45;ACT.cgo()},leave(){go(S.game.from||'home')},mute(){S.mute=!S.mute;beep(660);draw()},
   voice(){S.voice=!S.voice;S.voice?talk(null):hush();draw()},again2(){talk(null,true)},
   copy(){const t=document.getElementById('bkt'),m=document.getElementById('bkm');t.value=pack();t.select();navigator.clipboard.writeText(t.value).then(()=>m.textContent=L('Copied.','Skopiowane.')).catch(()=>m.textContent=L('Hold the code and choose Copy.','Przytrzymaj kod i wybierz Kopiuj.'))},
-  restore(){const m=document.getElementById('bkm');try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('bkt').value.trim()))));if(!o||typeof o.rec!=='object'||!Array.isArray(o.log)||typeof o.name!=='string')throw 0;KEEP.forEach(k=>{if(k in o)S[k]=o[k]});setLang(S.lang==='pl'?'pl':'en');go('home')}catch(e){m.textContent=L('This code does not work.','Ten kod nie działa.')}},
+  restore(){const m=document.getElementById('bkm');try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('bkt').value.trim()))));if(!good(o))throw 0;fill(o);go('home')}catch(e){m.textContent=L('This code does not work.','Ten kod nie działa.')}},
   lang(k){hush();setLang(k);draw()},
   recat(){const w=S.coat;dialog(`<h2 id="wt" tabindex="-1">${L('My kitten','Mój kotek')}</h2><form id="rk"><div class="coats" role="radiogroup" aria-label="${L('Choose a kitten','Wybierz kotka')}">${Object.keys(COATS).map(c=>`<label><input type="radio" name="coat" value="${c}" ${c===w?'checked':''}><img src="${pict0('idle',c)}" alt=""><span>${COATS[c]()}</span></label>`).join('')}</div><label>${L('Name','Imię')}<input id="rki" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" required value="${esc(S.cat||'Mimi')}"></label><div class="row"><button class="go">${L('Save','Zapisz')}</button>${btn('close',L('Cancel','Anuluj'))}</div></form>`)},
   level(k){S.level=+k;draw()},by(k){S.by=k;draw()},open(k){S.open=S.open===k?'':k;draw()},prac(){S.prac=!S.prac;draw()},
@@ -1134,7 +1248,7 @@ function boot(d){
   if(S.view==='play'&&(!p||p.done))S.view='home';
   if(S.view==='cplay')S.view='paper';
   ui.msg=L('Welcome back! Scan again.','Witaj znowu! Skanuj jeszcze raz.');const had=o&&o.at||0;draw();
-  if(!ready)second().then(x=>{ready=true;if(x&&x.papers&&(x.at||0)>had){x.view='home';boot(x)}else save()});
+  if(!ready)second().then(x=>{ready=true;if(x&&x.papers&&(x.at||0)>had){x.view='home';boot(x)}else save();soon(3000)});
 }
 // Browsers allow sound only after a tap, so the first tap wakes the player up and fetches the voice
 document.addEventListener('pointerup',()=>{loadVoice();if(!au.src){au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';au.play().catch(()=>{})}},{once:true});

@@ -220,6 +220,9 @@ body.cl .sheet{padding-bottom:84px}
 .mini.wt .sw{fill:var(--paper)}.top h2{overflow-wrap:anywhere}
 .c.zone{background:light-dark(#f6dbe5,#6d3f5c)}.c.zone.hot{background:light-dark(#ffd9d4,#80322b)}.c.zone.hi{background:var(--sun);color:#3b1830}
 .cds{width:100%;display:grid;gap:22px;justify-items:center}.cds p{font:500 34px/1.1 Fredoka,sans-serif}.cds>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;max-width:640px}.cds span{background:var(--paper);border-radius:26px;padding:20px 12px;display:grid;justify-items:center;gap:8px;border:4px solid transparent}.cds .ok{border-color:var(--hero);background:var(--mark)}.cds .mini{width:min(110px,70%)}.cds b{font:500 24px/1.1 Fredoka,sans-serif;text-align:center}.cds em{font:600 18px Nunito,sans-serif}
+#tst{position:fixed;z-index:60;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-160%);display:flex;align-items:center;gap:12px;max-width:min(92vw,560px);padding:12px 24px 12px 14px;border-radius:99px;background:#3b1830;color:#fff;font:500 19px/1.25 Fredoka,sans-serif;pointer-events:none;visibility:hidden}#tst svg{flex:none;width:34px;height:34px;padding:5px;border-radius:50%;background:#c2185b;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#tst.on{animation:tst 4s ease both}@keyframes tst{0%{transform:translate(-50%,-160%);visibility:visible}9%,88%{transform:translate(-50%,0);visibility:visible}100%{transform:translate(-50%,-160%);visibility:hidden}}
+.tk .bar{width:min(260px,100%);height:8px;margin-top:8px;display:block}.tk .now .bar{background:var(--paper)}
+@media(prefers-reduced-motion:reduce){#tst.on{animation:tst 4s steps(1) both!important;animation-duration:4s!important}}
 </style>
 <main id="v"></main>
 <div id="w" hidden></div>
@@ -954,7 +957,7 @@ function talk(lines,again){
 // Speak the text of a lesson or help step once, when it appears
 function cue(){
   const v=S.view,a=ui.ans;let k='',t=[];
-  if(v==='lesson'){const x=ln().S[S.step];k=['l',S.rv||S.lv,S.step,ui.n||0].join();t=x.kind==='end'?[S.rv?SAY.revend():SAY.prend()]:a?a.ok?[SAY.yes(),...(x.ws||[x.w])]:[SAY[x.kind==='ask'?'no2':x.no||'no']()]:[...(x.lead?[SAY.try1()]:[]),...(x.pr&&x.pr[0]===1&&!S.rv?[SAY.prac()]:[]),...(x.say||[x.t])]}
+  if(v==='lesson'){const x=ln().S[S.step];k=['l',S.rv||S.lv,S.step,ui.n||0].join();t=x.kind==='end'?[ln().skip?SAY.try1():S.rv?SAY.revend():SAY.prend()]:a?a.ok?[SAY.yes(),...(x.ws||[x.w])]:[SAY[x.kind==='ask'?'no2':x.no||'no']()]:[...(x.lead?[SAY.try1()]:[]),...(x.pr&&x.pr[0]===1&&!S.rv?[SAY.prac()]:[]),...(x.say||[x.t])]}
   else if(v==='play'&&ui.walk){k='w'+ui.wk+ui.walk[ui.walk.length-1].pop;t=ui.walk[ui.wk].say}
   if(k&&k!==cueKey)talk(t);cueKey=k;
 }
@@ -1114,7 +1117,7 @@ try{gh=JSON.parse(localStorage.getItem(GK))}catch(e){}
 const ghSave=()=>{const t=gh?JSON.stringify(gh):'';try{t?localStorage.setItem(GK,t):localStorage.removeItem(GK)}catch(e){}return store.then(d=>{try{if(d){const o=d.transaction('s','readwrite').objectStore('s');t?o.put(t,'gh'):o.delete('gh')}}catch(e){}})};
 if(SITE&&!gh)store.then(d=>{if(!d)return;const q=d.transaction('s').objectStore('s').get('gh');q.onsuccess=()=>{if(!gh&&q.result){gh=JSON.parse(q.result);ghSave();soon(3000)}}}).catch(()=>{});
 const b64=t=>btoa(unescape(encodeURIComponent(t))),un64=t=>decodeURIComponent(escape(atob(t.replace(/\s/g,''))));
-const SENT=KEEP.filter(k=>!['lang','voice','mute','time','tr','fix'].includes(k)),sig=()=>{let h=5381;for(const c of JSON.stringify([SENT.map(k=>S[k]),S.tr&&[S.tr.done,S.tr.o&&S.tr.o.k]]))h=(h*33^c.charCodeAt(0))>>>0;return h};
+const SENT=KEEP.filter(k=>!['lang','voice','mute','time','tr','fix'].includes(k)),sig=()=>{let h=5381;for(const c of JSON.stringify([SENT.map(k=>S[k]),S.tr&&[S.tr.done,Object.values(S.tr.g||{}).map(x=>Object.keys(x.d))]]))h=(h*33^c.charCodeAt(0))>>>0;return h};
 const weight=o=>o?(o.log||[]).length+(o.ex||[]).length+Object.keys(o.rec||{}).length+Object.keys(o.les||{}).length:0;
 const good=o=>o&&typeof o.rec==='object'&&o.rec&&Array.isArray(o.log)&&typeof o.name==='string';
 const fill=o=>{KEEP.forEach(k=>{if(k in o)S[k]=o[k]});if(!o.time)seedTime();setLang(S.lang==='pl'?'pl':'en')};
@@ -1175,7 +1178,7 @@ function dash(){
   const wk=weekSec(),p=Math.min(1,wk/60/WMIN),C=2*Math.PI*62;
   o.push(card(36,116,808,190),`<circle cx="136" cy="211" r="62" class="tr"/>`);if(p)o.push(`<circle cx="136" cy="211" r="62" class="rg" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 136 211)"/>`);
   o.push(T(136,213,'h2',`${Math.floor(wk/3600)}:${String(Math.floor(wk/60)%60).padStart(2,'0')}`,'middle'),T(136,235,'sm','of 3:00 h','middle'),T(236,166,'h3',t.done.length===4?'This week: complete!':'This week'));
-  sess().forEach((z,i)=>{const x=236+i*150,d=t.done.includes(i),n=t.o&&t.o.s===i?t.o.k:0;o.push(`<rect x="${x}" y="186" width="136" height="94" rx="16" class="${d?'on':'in'}"/>`,T(x+16,214,d?'b w':'b','Day '+(i+1)),T(x+16,236,d?'sm w':'sm',mnt(z)+' min'),T(x+16,264,d?'sm w':'sm',d?'Done':n?`${n} of ${z.length} parts`:'To do'));if(d)o.push(`<path class="ck" d="M${x+104} 208l6 6 11-12"/>`)});
+  sess().forEach((z,i)=>{const x=236+i*150,d=t.done.includes(i),n=nDone(i);o.push(`<rect x="${x}" y="186" width="136" height="94" rx="16" class="${d?'on':'in'}"/>`,T(x+16,214,d?'b w':'b','Day '+(i+1)),T(x+16,236,d?'sm w':'sm',mnt(z)+' min'),T(x+16,264,d?'sm w':'sm',d?'Done':n?`${n} of ${z.length} parts`:'To do'));if(d)o.push(`<path class="ck" d="M${x+104} 208l6 6 11-12"/>`)});
   // Four numbers
   const best=Math.max(0,...S.ex.map(e=>Math.round(e.s/e.p*100)));
   [[s.solved.length,'puzzles solved'],[s.streak,s.streak===1?'day in a row':'days in a row'],[`${Object.keys(S.les).length}/${LES.length}`,'lessons done'],[S.ex.length?best+'%':'–','best exam']].forEach(([v,l],i)=>{const x=36+i*205;o.push(card(x,322,193,104),T(x+22,374,'h1',v),T(x+22,402,'mu',l))});
@@ -1250,7 +1253,7 @@ ${hard.length?`- **Most mistakes and help lately:** ${hard.map(r=>tn(r.t.k)).joi
 
 | Training day | Parts | Done |
 |---|---|---|
-${sess().map((z,i)=>`| ${i+1} | ${z.map(k=>`${TASK[k]()[0]} (${TASK[k]()[1]} min)`).join(', ')} | ${tr().done.includes(i)?'Yes':tr().o&&tr().o.s===i?`${tr().o.k} of ${z.length} parts`:'–'} |`).join('\n')}
+${sess().map((z,i)=>`| ${i+1} | ${z.map(k=>`${TASK[k]()[0]} (${TASK[k]()[1]} min)`).join(', ')} | ${tr().done.includes(i)?'Yes':nDone(i)?`${nDone(i)} of ${z.length} parts`:'–'} |`).join('\n')}
 
 </details>
 
@@ -1346,7 +1349,7 @@ function lesson(){
   const title=S.rv?L('Review','Powtórka')+(x.les!=null?': '+lesName(x.les):''):lesName(S.lv);
   if(x.kind==='end'){
     const r=Object.values(n.res).flat(),ok=r.filter(Boolean).length,p=ok/r.length;
-    V.className='';V.innerHTML=top_(title,'',S.back?'resume':'page:learn')+`<section class="sheet flat"><div class="wrap fin">${cat('happy')}<div><h2>${S.rv?L('Review done!','Powtórka skończona!'):L('Lesson done!','Lekcja skończona!')}</h2><div class="stars" role="img" aria-label="${ok} / ${r.length}">${star(1)+star(p>=.6)+star(p>=.85)}</div><p class="sub">${L(`${ok} of ${r.length} right the first time.`,`${ok} z ${r.length} dobrze za pierwszym razem.`)}</p><div class="row">${S.back?btn('resume',L('My puzzle','Moje zadanie'),'go'):tbtn()||(S.rv?btn('page:learn',L('More lessons','Inne lekcje'),'go'):btn('lgo',LES[S.lv].go?L('Use it in a puzzle','Użyj tego w zadaniu'):L('Take an exam','Zrób egzamin'),'go'))}${btn('again',L('Once more','Jeszcze raz'),'q')}</div></div></div></section>`;
+    V.className='';V.innerHTML=top_(title,'',S.back?'resume':'page:learn')+`<section class="sheet flat"><div class="wrap fin">${cat('happy')}<div><h2>${n.skip?L('Almost!','Prawie!'):S.rv?L('Review done!','Powtórka skończona!'):L('Lesson done!','Lekcja skończona!')}</h2><div class="stars" role="img" aria-label="${ok} / ${r.length}">${star(1)+star(p>=.6)+star(p>=.85)}</div><p class="sub">${L(`${ok} of ${r.length} right the first time.`,`${ok} z ${r.length} dobrze za pierwszym razem.`)}${n.skip?' '+L('Do it once more without “Show me” to finish it.','Zrób to jeszcze raz bez „Pokaż mi”, aby zaliczyć.'):''}</p><div class="row">${n.skip&&!S.back?btn('again',L('Once more','Jeszcze raz'),'go')+btn('page:today',L('My training','Mój trening'),'q'):S.back?btn('resume',L('My puzzle','Moje zadanie'),'go'):tbtn()||(S.rv?btn('page:learn',L('More lessons','Inne lekcje'),'go'):btn('lgo',LES[S.lv].go?L('Use it in a puzzle','Użyj tego w zadaniu'):L('Take an exam','Zrób egzamin'),'go'))}${n.skip&&!S.back?'':btn('again',L('Once more','Jeszcze raz'),'q')}</div></div></div></section>`;
     return;
   }
   const head=x.pr?`${L('Practice','Ćwiczenie')} ${x.pr[0]} / ${x.pr[1]}`:PHASE[x.kind]();
@@ -1371,7 +1374,8 @@ function lessonDone(){
   const n=ln();if(n.fin)return;n.fin=1;S.sk=S.sk||{};
   for(const k in n.res){const o=S.sk[k]||{c:0};S.sk[k]={d:day(),ok:n.res[k].filter(Boolean).length,n:n.res[k].length,c:o.c+1}}
   beep(523,659,784,1047);
-  if(S.rv)did('rev');else{if(!S.les[S.lv])jot({l:S.lv});S.les[S.lv]=1;if(S.tr)S.tr.lt=S.lv;did('lesson')}soon();
+  if(n.sh>n.S.filter(x=>x.pr).length/2){n.skip=1;return}
+  if(S.rv)did('rev');else{const nw=!S.les[S.lv];tr();if(nw)jot({l:S.lv});S.les[S.lv]=1;if(nw||!undone().length){tr().lt=S.lv;did('lesson')}}soon();
 }
 // Older lessons that were not practised for six days, the longest ago first
 const due=()=>{const k=Object.keys(S.les).map(Number),d=i=>S.sk&&S.sk[i]?S.sk[i].d:'';const o=k.sort((a,b)=>d(a)<d(b)?-1:d(a)>d(b)?1:a-b),l=o.filter(i=>d(i)<=day(6));return(l.length?l:o.length?o:[0,1,4]).slice(0,4)};
@@ -1393,48 +1397,80 @@ function gtap(i,v){
 }
 function gover(){
   const g=G,c=g.k==='clock',v=c?g.r:g.t;g.on=false;S.gm=S.gm||{};const o=S.gm[g.k],rec=!o||(c?v>o.b:v<o.b);
-  S.gm[g.k]={b:rec?v:o.b,n:(o?o.n:0)+1,d:day(),l:v};g.end={v,b:S.gm[g.k].b,rec:rec&&(!c||v>0)};ui=clean();beep(523,659,784,1047);did('game');soon();draw();talk([SAY.gend()]);
+  S.gm[g.k]={b:rec?v:o.b,n:(o?o.n:0)+1,d:day(),l:v};g.end={v,b:S.gm[g.k].b,rec:rec&&(!c||v>0)};ui=clean();beep(523,659,784,1047);if(!c||v>=3)did('game');soon();draw();talk([SAY.gend()]);
 }
-/* ---------- The week: 3 hours in four training days. S.tr = {w Monday, p kind of week, done finished days, o the open day {s day, k part, t seconds, n puzzles, on date}, lt last lesson} ---------- */
+/* ---------- The week: 3 hours in four training days. Everything ticks itself off, also when she plays without opening My training.
+   S.tr = {w Monday, p kind of week, done finished days, g {day: {d parts done, n puzzles per part, m seconds per part}}, on last day of training, fin last finished day, lt last new lesson} ---------- */
 const TASK={warm:()=>[L('Warm-up puzzle','Zadanie na rozgrzewkę'),5,'classic6'],lesson:()=>[L('New lesson','Nowa lekcja'),15,'les'],use:()=>[L('Use the new trick','Użyj nowej techniki'),15,'use'],game:()=>[L('Speed game','Gra na czas'),5,'game'],rev:()=>[L('Review','Powtórka'),10,'rev'],weak:()=>[L('Types to practise','Rodzaje do poćwiczenia'),30,'weak'],weak2:()=>[L('Types to practise','Rodzaje do poćwiczenia'),20,'weak'],exam:()=>[L('Exam','Egzamin'),45,'exam'],fix:()=>[L('Go over mistakes','Popraw błędy'),10,'fix'],day:()=>[L('Championship day, one part','Dzień mistrzostw, jedna część'),45,'exam']};
 const WEEKS={a:[['warm','lesson','use','game'],['warm','lesson','use','game'],['rev','weak','game'],['exam','fix']],b:[['warm','rev','weak2','game'],['exam'],['warm','rev','weak2','game'],['exam','fix']],c:[['day'],['day'],['day'],['day']]},WMIN=180;
 const monday=()=>day((new Date().getDay()+6)%7),undone=()=>LES.map((_,i)=>i).filter(i=>!S.les[i]).sort((a,b)=>COURSE.indexOf(a)-COURSE.indexOf(b));
 function tr(){
   const w=monday();
-  if(!S.tr||S.tr.w!==w){const odd=Math.round(new Date(w+'T12:00')/6048e5)%2,late=away(when()[0])<7;S.tr={w,p:!late&&undone().length?'a':odd&&DAYS().length?'c':'b',done:[],o:null,lt:S.tr?S.tr.lt:null}}
+  if(!S.tr||S.tr.w!==w){const odd=Math.round(new Date(w+'T12:00')/6048e5)%2,late=away(when()[0])<7;S.tr={w,p:!late&&undone().length?'a':odd&&DAYS().length?'c':'b',done:[],g:{},lt:S.tr?S.tr.lt:null}}
+  if(!S.tr.g)moveTr(S.tr);
   return S.tr;
 }
-const sess=(t=tr())=>WEEKS[t.p],nextDay=(t=tr())=>range(4).find(i=>!t.done.includes(i)),mnt=l=>l.reduce((a,k)=>a+TASK[k]()[1],0);
-const live=()=>{const o=tr().o;return o&&o.on===day()?o:null},task=()=>{const o=live();return o?sess()[o.s][o.k]:null};
+const sess=(t=tr())=>WEEKS[t.p],nextDay=(t=tr())=>range(4).find(i=>!t.done.includes(i)),part=(s,t=tr())=>t.g[s]=t.g[s]||{d:{},n:{},m:{}},nDone=s=>{const t=tr();return t.done.includes(s)?sess(t)[s].length:t.g[s]?Object.keys(t.g[s].d).length:0},mnt=l=>l.reduce((a,k)=>a+TASK[k]()[1],0);
+// The part that is next: the first open one of the first open day
+const now_=()=>{const s=nextDay();if(s===undefined)return null;const g=part(s),i=sess()[s].findIndex((_,i)=>!g.d[i]);return{s,i,k:sess()[s][i],g}};
+const live=()=>tr().on===day()?now_():null,task=()=>{const o=live();return o?o.k:null};
+// Longer parts are done after so many puzzles, or after the minutes with at least one puzzle
+const GOAL={use:3,weak:5,weak2:4,fix:3};
 const weekSec=()=>{const o=timeIn(range(7).map(i=>day(i)).filter(d=>d>=monday()),()=>'x');return o.x||0};
-function did(what,q){
-  // in a championship week every part counts, also several in one sitting
-  if(what==='exam'&&!live()&&tr().p==='c'&&tr().done.length<4)S.tr.o={s:nextDay(),k:0,t:0,n:0,on:day()};
-  const o=live();if(!o)return;const k=task(),z=sess()[o.s],cum=mnt(z.slice(0,o.k+1))*60;
-  if(what==='puzzle'){o.n++;if(k==='warm'||k==='fix'&&!(S.fix||[]).length||(k==='use'||k==='weak'||k==='weak2'||k==='fix')&&o.t>=cum-60)advance();return}
-  if(what===k||what==='exam'&&k==='day'||what==='rev'&&k==='lesson'&&!undone().length)advance();
+function check(s,i){
+  const t=tr(),g=part(s),z=sess()[s],k=z[i];if(g.d[i])return;g.d[i]=1;t.on=day();
+  if(k==='exam'&&!(S.fix||[]).length&&z[i+1]==='fix')g.d[i+1]=1;
+  const all=z.every((_,j)=>g.d[j]);
+  if(all){t.done.push(s);t.fin=day();if(t.done.length===4){S.wks=S.wks||[];if(!S.wks.includes(t.w))S.wks.push(t.w)}}
+  if(!moving)toast(TASK[k]()[0]+(all?'. '+L('Training day done!','Dzień treningu zaliczony!'):''));soon();
 }
-function advance(){
-  const t=tr(),o=t.o;o.k++;o.n=0;
-  if(sess()[o.s][o.k]==='fix'&&!(S.fix||[]).length)o.k++;
-  if(o.k>=sess()[o.s].length){t.done.push(o.s);t.o=null;t.fin=day();if(t.done.length===4){S.wks=S.wks||[];if(!S.wks.includes(t.w))S.wks.push(t.w)}}
-  soon();
+// Which open part a puzzle counts for: a mistake from the last exam, the warm-up, the new trick, or types to practise
+function puzzlePart(key,fix){
+  const t=tr();if(fix)for(const s of range(4)){if(t.done.includes(s))continue;const z=sess()[s],i=z.indexOf('fix');if(i>=0&&part(s).d[i-1]&&!part(s).d[i])return[s,i]}
+  const s=nextDay();if(s===undefined)return null;const g=part(s),z=sess()[s],open=k=>{const i=z.indexOf(k);return i>=0&&!g.d[i]?i:-1};
+  if(open('warm')>=0)return[s,open('warm')];
+  if(open('use')>=0&&g.d[z.indexOf('lesson')]){const l=t.lt!=null&&LES[t.lt]&&LES[t.lt].go;if(!l||l[0]===key)return[s,open('use')]}
+  const i=Math.max(open('weak'),open('weak2'));return i>=0?[s,i]:null;
 }
-const tbtn=()=>{const k=task();return k?btn('tnext',L('Next','Dalej')+': '+TASK[k]()[0],'go'):tr().fin===day()?btn('page:today',L('My training','Mój trening'),'go'):''};
+const enough=(s,i)=>{const g=part(s),k=sess()[s][i],n=g.n[i]||0;return n>0&&(!GOAL[k]||n>=GOAL[k]||(g.m[i]||0)>=TASK[k]()[1]*60-30||k==='fix'&&!(S.fix||[]).length)};
+function did(what,key,fix){
+  const t=tr(),s=nextDay();if(s===undefined)return;
+  if(what==='puzzle'){const p=puzzlePart(key,fix);if(p){const g=part(p[0]);g.n[p[1]]=(g.n[p[1]]||0)+1;t.on=day();if(enough(...p))check(...p)}return}
+  if(what==='exam'){for(const x of[s,...range(4)]){if(t.done.includes(x))continue;const i=sess()[x].findIndex((k,i)=>(k==='exam'||k==='day')&&!part(x).d[i]);if(i>=0)return check(x,i)}return}
+  const z=sess()[s],g=part(s),i=z.findIndex((k,i)=>!g.d[i]&&(k===what||what==='rev'&&k==='lesson'&&!undone().length));if(i>=0)check(s,i);
+}
+// Every second of a running puzzle counts for its part. The tick comes only when a puzzle is solved
+function partTime(w){
+  if(w[0]!=='n'&&w[0]!=='p')return;const q=S.game.q,p=puzzlePart(w.slice(2),q!=null&&(S.fix||[]).includes(q));if(!p||!GOAL[sess()[p[0]][p[1]]])return;
+  const g=part(p[0]);g.m[p[1]]=(g.m[p[1]]||0)+1;
+}
+// From the first version of training: keep what was ticked, and count what she played today without pressing Start
+let moving=false;
+function moveTr(t){
+  const o=t.o;t.g={};delete t.o;moving=true;
+  if(o){const g=part(o.s,t);range(o.k).forEach(i=>g.d[i]=1);if(o.n)g.n[o.k]=o.n;if(o.on)t.on=o.on}
+  if(!(o&&o.on===day())&&t.fin!==day()){
+    S.log.filter(e=>e.d===day()).forEach(e=>{if(e.l!=null){t.lt=e.l;did('lesson')}else{const p=puzzlePart(e.k);if(p&&GOAL[sess()[p[0]][p[1]]]){const g=part(p[0]);g.m[p[1]]=(g.m[p[1]]||0)+(e.s||0)}did('puzzle',e.k)}});
+    if(Object.values(S.gm||{}).some(x=>x.d===day()))did('game');if(S.ex.some(e=>e.d===day()&&(e.t>=1800||e.s>=e.p/2)))did('exam');
+  }
+  moving=false;
+}
+const toast=t=>{let e=document.getElementById('tst');if(!e){e=document.createElement('div');e.id='tst';e.setAttribute('role','status');document.body.append(e)}e.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500 9-10"/></svg><b>${t}</b>`;e.className='';void e.offsetWidth;e.className='on'};
+const tbtn=()=>{const t=tr(),o=live();return o&&!(t.fin===day()&&!nDone(o.s))?btn('tnext',L('Next','Dalej')+': '+TASK[o.k]()[0],'go'):t.fin===day()?btn('page:today',L('My training','Mój trening'),'go'):''};
 const known=()=>{const s=stats().types.filter(t=>{const l=lesOf(t.k);return l===0||S.les[l]}),c=s.filter(t=>CORE.includes(t.k)&&t.n<2);return[...c,...s.filter(t=>!c.includes(t)).sort((a,b)=>b.need-a.need||a.n-b.n)].map(t=>t.k)};
 // The easier rounds come first, the grand finals last
 const RK=['Qualifier',...ROUNDS];
 const nextPaper=()=>{const ds=DAYS(),l=PAPERS.map((p,i)=>i).filter(i=>!S.papers[i]),past=l.filter(i=>PAPERS[i].y&&!ds.includes(PAPERS[i].y)).sort((a,b)=>RK.indexOf(PAPERS[a].r)-RK.indexOf(PAPERS[b].r)||PAPERS[b].y-PAPERS[a].y),mk=MOCKS.filter(i=>!S.papers[i]),rest=l.filter(i=>PAPERS[i].y&&ds.includes(PAPERS[i].y));const a=S.ex.length%2?[mk,past]:[past,mk];return(a[0][0]??a[1][0]??rest[0])??MOCKS.slice().sort((a,b)=>S.papers[a].s/PAPERS[a].pts-S.papers[b].s/PAPERS[b].pts)[0]};
 const GK_=['find','pair','bad','clock'];
 function launch(){
-  const o=live(),k=task(),t=tr();if(!o)return go('today');
+  const o=live(),t=tr();if(!o)return go('today');const k=o.k,n=o.g.n[o.i]||0;
   const mine=S.game&&!S.game.done&&S.game.tr===t.w+o.s+k;
   if(['warm','use','weak','weak2','fix'].includes(k)&&mine)return ACT.resume();
   const tag=()=>{S.game.tr=t.w+o.s+k;S.game.from='today';draw()};
   if(k==='warm'){startNew(pick(['classic6','irr6','diag6'].filter(x=>x==='classic6'||S.les[lesOf(x)])),0);return tag()}
-  if(k==='use'){const g=t.lt!=null&&LES[t.lt].go,y=g?g[0]:known()[0];startNew(y,o.n?Math.min(o.n,g?Math.max(1,g[1]):1):0);return tag()}
-  if(k==='weak'||k==='weak2'){const l=known();startNew(l[o.n%Math.min(2,l.length)],1);return tag()}
-  if(k==='fix'){if(!(S.fix||[]).length){advance();return go('today')}startQ(S.fix[0]);return tag()}
+  if(k==='use'){const g=t.lt!=null&&LES[t.lt].go,y=g?g[0]:known()[0];startNew(y,n?Math.min(n,g?Math.max(1,g[1]):1):0);return tag()}
+  if(k==='weak'||k==='weak2'){const l=known();startNew(l[n%Math.min(2,l.length)],1);return tag()}
+  if(k==='fix'){if(!(S.fix||[]).length){check(o.s,o.i);return go('today')}startQ(S.fix[0]);return tag()}
   if(k==='lesson'&&undone().length)return ACT.learn(undone()[0]);
   if(k==='rev'||k==='lesson')return ACT.review();
   if(k==='game')return ACT.game(GK_[(Math.round(new Date(t.w+'T12:00')/6048e5)*3+o.s)%4]);
@@ -1443,22 +1479,22 @@ function launch(){
   S.pid=nextPaper();S.lim=45;S.con=null;go('paper');
 }
 const weekRing=()=>{const s=weekSec(),p=Math.min(1,s/60/WMIN),h=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');return `<div class="wr"><svg class="ring" viewBox="0 0 80 80" role="img" aria-label="${mins(s)} / 3 h"><circle cx="40" cy="40" r="33"/>${p?`<circle class="on" cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="${p*100} 100" transform="rotate(-90 40 40)"/>`:''}<text x="40" y="42">${h(Math.floor(s/60))}</text><text x="40" y="54" class="sm">${L('of 3:00','z 3:00')}</text></svg></div>`};
-const dayDots=()=>{const t=tr(),n=nextDay();return `<ol class="dd">${range(4).map(i=>`<li class="${t.done.includes(i)?'ok':i===(t.o?t.o.s:n)?'now':''}"><i>${t.done.includes(i)?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>':i+1}</i><span>${L('Day','Dzień')} ${i+1}</span><small>${mnt(sess()[i])} min</small></li>`).join('')}</ol>`};
+const dayDots=()=>{const t=tr(),n=nextDay();return `<ol class="dd">${range(4).map(i=>`<li class="${t.done.includes(i)?'ok':i===n?'now':''}"><i>${t.done.includes(i)?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>':i+1}</i><span>${L('Day','Dzień')} ${i+1}</span><small>${mnt(sess()[i])} min</small></li>`).join('')}</ol>`};
 const TPIC=k=>k==='les'?(undone().length?lpic(undone()[0]):lpic(2)):k==='use'?(()=>{const l=tr().lt??undone()[0]??0;return pic(LES[l].go?LES[l].go[0]:'classic9')})():k==='weak'?pic(known()[0]):k==='exam'?pic('samd6'):k==='fix'?pic('classic9'):k==='rev'?lpic(0):k==='game'?'<svg class="mini wt" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.500" r="8.500" class="sw"/><path class="sh" d="M12 9v4.500l3 2M9.500 2h5M12 2v3M19 6l1.500 1.500"/></svg>':pic(k);
 const GPIC=k=>k==='find'?lpic(0):k==='pair'?lpic(3):k==='bad'?mini(build({t:'classic',n:6,W:6,H:6}),{g:[...'123456456123231564564231312645645312'].map((v,i)=>i===15?6:+v),hot:[15]}):TPIC('game');
 function today(){
-  const t=tr(),o=live(),all=t.done.length===4,s=o?o.s:t.o?t.o.s:nextDay(),k=o?o.k:t.o?t.o.k:0,z=all?[]:sess()[s];
-  const sub={les:()=>undone().length?lesName(undone()[0]):'',use:()=>{const l=t.lt;return l!=null&&LES[l].go&&k>=z.indexOf('use')?tn(LES[l].go[0]):''},weak:()=>known().slice(0,2).map(tn).join(', '),exam:()=>L('45 minutes, no help','45 minut, bez pomocy')};
-  sheet(L('My training','Mój trening'),'',`<div class="trn">${weekRing()}<div><h2>${all?L('Week complete!','Cały tydzień zaliczony!'):t.fin===day()&&!o?L('Done for today!','Na dziś koniec!'):`${L('Training day','Dzień treningu')} ${s+1}`}</h2>${dayDots()}</div>${all?cat('happy'):btn('tstart',o&&(o.k||o.n||o.t>20)||t.o?L('Continue','Dalej'):t.fin===day()?L('Train more','Trenuj dalej'):L('Start','Start'),t.fin===day()&&!o?'big':'go big')}</div>
-  ${all?`<p class="sub">${L('Your four training days are done. A new week starts on Monday. Anything you play now is a bonus!','Cztery dni treningu zaliczone. Nowy tydzień zaczyna się w poniedziałek. Wszystko, co teraz zagrasz, to bonus!')}</p><div class="row">${btn('page:new',L('New puzzles','Nowe zadania'),'go')}${btn('page:mocks',L('Mock exams','Egzaminy próbne'),'q')}</div>`:`<ol class="tk">${z.map((x,i)=>{const[n,m,p]=TASK[x](),d=i<k,y=sub[p]&&!d?sub[p]():'';return `<li class="${d?'ok':i===k?'now':''}">${TPIC(p)}<span><b>${n}</b>${y?`<small>${y}</small>`:''}</span><em>${d?tick:m+' min'}</em></li>`}).join('')}</ol>${o&&o.n&&['use','weak','weak2','fix'].includes(task())?`<div class="row">${btn('tskip',L('I am ready for the next part','Przejdź do następnej części'),'q')}</div>`:''}<p class="note">${L('Train on any four days of the week. If you miss one, it waits for you.','Trenuj w dowolne cztery dni tygodnia. Jeśli jeden opuścisz, poczeka na ciebie.')}</p>`}`);
+  const t=tr(),all=t.done.length===4,o=all?null:now_(),s=o?o.s:0,k=o?o.i:0,z=all?[]:sess()[s],fin=t.fin===day()&&!all&&!nDone(s)&&!Object.keys(o.g.n).length;
+  const sub={les:()=>undone().length?lesName(undone()[0]):'',use:()=>{const l=t.lt;return l!=null&&LES[l].go&&o.g.d[z.indexOf('lesson')]?tn(LES[l].go[0]):''},weak:()=>known().slice(0,2).map(tn).join(', '),exam:()=>L('45 minutes, no help','45 minut, bez pomocy')};
+  sheet(L('My training','Mój trening'),'',`<div class="trn">${weekRing()}<div><h2>${all?L('Week complete!','Cały tydzień zaliczony!'):fin?L('Done for today!','Na dziś koniec!'):`${L('Training day','Dzień treningu')} ${s+1}`}</h2>${dayDots()}</div>${all?cat('happy'):btn('tstart',fin?L('Train more','Trenuj dalej'):nDone(s)||Object.keys(o.g.n).length?L('Continue','Dalej'):L('Start','Start'),fin?'big':'go big')}</div>
+  ${all?`<p class="sub">${L('Your four training days are done. A new week starts on Monday. Anything you play now is a bonus!','Cztery dni treningu zaliczone. Nowy tydzień zaczyna się w poniedziałek. Wszystko, co teraz zagrasz, to bonus!')}</p><div class="row">${btn('page:new',L('New puzzles','Nowe zadania'),'go')}${btn('page:mocks',L('Mock exams','Egzaminy próbne'),'q')}</div>`:`<ol class="tk">${z.map((x,i)=>{const[n,m,p]=TASK[x](),d=!!o.g.d[i],c=GOAL[x],y=sub[p]&&!d?sub[p]():'',h=c&&!d?Math.min(1,Math.max((o.g.n[i]||0)/c,o.g.n[i]?(o.g.m[i]||0)/m/60:Math.min(.9,(o.g.m[i]||0)/m/60))):0;return `<li class="${d?'ok':i===k?'now':''}">${TPIC(p)}<span><b>${n}</b>${y||c&&!d?`<small>${[y,c&&!d?L(`${puzzles(c)} or ${m} min`,`${puzzles(c)} albo ${m} min`):''].filter(Boolean).join('. ')}</small>`:''}${h?`<span class="bar"><i style="width:${h*100}%"></i></span>`:''}</span><em>${d?tick:m+' min'}</em></li>`}).join('')}</ol><p class="note">${L('Each part gets its tick by itself when you finish it. Train on any four days of the week.','Każda część zaliczy się sama, gdy ją skończysz. Trenuj w dowolne cztery dni tygodnia.')}</p>`}`);
 }
 const TACT={
   lgo(){const g=LES[S.lv].go;g?startNew(...g):go('exams')},lnum(v){if(S.view==='speed')return gtap(null,+v);const x=ln().S[S.step];if(ui.ans&&ui.ans.ok)return;if(x.kind==='num')answer(+v===x.num);else if(x.kind==='nums'){ui.got=ui.got||[];if(ui.got.includes(+v))return;if(!x.want.includes(+v))return answer(false);ui.got.push(+v);ui.ans=null;if(ui.got.length===x.want.length)return answer(true);beep(620);draw()}},
-  show(){const x=ln().S[S.step];if(x.pr&&x.r===undefined){const k=x.les??S.lv,r=ln().res[k]=ln().res[k]||[];x.r=r.push(false)-1}ui.n=(ui.n||0)+1;if(x.want)ui.got=x.want.slice();ui.ans={ok:true,sh:1};beep(660);draw()},
+  show(){const x=ln().S[S.step];if(x.pr&&x.r===undefined){const k=x.les??S.lv,r=ln().res[k]=ln().res[k]||[];x.r=r.push(false)-1}ui.n=(ui.n||0)+1;if(x.want)ui.got=x.want.slice();ui.ans={ok:true,sh:1};if(x.pr)ln().sh=(ln().sh||0)+1;beep(660);draw()},
   review(){S.rv=due();S.back=null;S.step=0;LN=null;go('lesson')},
   game(k){G={k,t:0,r:0,miss:0,on:false};go('speed');talk([SAY['g'+k]()])},
   gstart(){hush();G={k:G.k,t:0,r:0,miss:0,on:true};G.x=gameStep(G.k,0);ui=clean();beep(523,784);draw()},
-  tstart(){const t=tr();if(t.done.length===4)return;if(!t.o)t.o={s:nextDay(),k:0,t:0,n:0};t.o.on=day();launch()},tnext(){W.hidden=true;launch()},tskip(){advance();draw()}
+  tstart(){const t=tr();if(t.done.length===4)return;t.on=day();launch()},tnext(){W.hidden=true;launch()}
 };
 /* ---------- A contest paper ---------- */
 const lim=c=>c.lim?Math.max(0,c.lim*60-c.t):c.t;
@@ -1471,7 +1507,7 @@ function paper(){
   const grid=()=>`<div class="pz ths">${p.q.map(tile).join('')}</div>`;
   let b;
   if(!c)b=`<div class="two"><div><h3>${L('How much time?','Ile czasu?')}</h3>${seg('lim',[[45,'45 min'],[30,'30 min'],[20,'20 min'],[0,L('No limit','Bez limitu')]],S.lim)}<div class="row">${btn('cstart',L('Start the exam','Zacznij egzamin'),'go big')}</div><p class="sub">${L('A real round is 45 minutes. No help, and one wrong number gives zero for that puzzle.','Prawdziwa runda trwa 45 minut. Nie ma pomocy, a jedna zła cyfra to zero punktów za zadanie.')}${S.papers[S.pid]?' '+L('Your best','Najlepszy wynik')+`: <b>${S.papers[S.pid].s} / ${p.pts}</b>`:''}</p></div>${cat('idle')}</div>${!p.y&&!S.papers[S.pid]?`<p class="note">${L('These puzzles are new. You can practise them with help after your first try.','To nowe zadania. Po pierwszej próbie możesz ćwiczyć je z pomocą.')}</p>`:`<div class="acc${S.prac?' on':''}"><button data-a="prac" aria-expanded="${S.prac}"><b>${L('Practise with help','Ćwicz z pomocą')}</b><span>${puzzles(p.q.length)}</span></button>${S.prac?grid():''}</div>`}`;
-  else if(c.done)b=`<div class="two"><div><h2>${c.score} / ${pts(p.pts)}</h2><p class="sub">${c.over?L('Time is up! ','Koniec czasu! ')+' ':''}${L('Your time','Twój czas')}: ${clock(c.t)}. ${c.score===p.pts?L('A perfect paper!','Wszystko dobrze!'):L('Tap a puzzle to practise it with help.','Dotknij zadania, aby poćwiczyć je z pomocą.')}</p>${c.day?`<p class="sub"><b>${c.day.i<4?L(`Championship day: ${c.day.i} of 4 parts done.`,`Dzień mistrzostw: ${c.day.i} z 4 części.`):L('Championship day finished!','Dzień mistrzostw skończony!')} ${L('Together','Razem')}: ${c.day.s} / ${c.day.p}</b></p>`:''}<div class="row">${c.day?c.day.i<4&&S.day?btn('daygo',rnd(ROUNDS[c.day.i]),'go'):btn('page:plan',L('My plan','Mój plan'),'go'):(tbtn()||btn('cagain',L('Try again','Jeszcze raz'),'go'))+btn(p.y?'page:exams':'page:mocks',L('More exams','Inne egzaminy'),'q')}</div></div>${cat(c.score/p.pts>.5?'happy':'idle')}</div>${grid()}`;
+  else if(c.done)b=`<div class="two"><div><h2>${c.score} / ${pts(p.pts)}</h2><p class="sub">${c.over?L('Time is up! ','Koniec czasu! ')+' ':''}${c.short&&sess().some((z,s)=>!tr().done.includes(s)&&z.some((k,i)=>(k==='exam'||k==='day')&&!part(s).d[i]))?L('To get the training tick, fill in at least half of the puzzles or work for 30 minutes. ','Aby zaliczyć egzamin w treningu, wypełnij co najmniej połowę zadań albo pracuj 30 minut. '):''}${L('Your time','Twój czas')}: ${clock(c.t)}. ${c.score===p.pts?L('A perfect paper!','Wszystko dobrze!'):L('Tap a puzzle to practise it with help.','Dotknij zadania, aby poćwiczyć je z pomocą.')}</p>${c.day?`<p class="sub"><b>${c.day.i<4?L(`Championship day: ${c.day.i} of 4 parts done.`,`Dzień mistrzostw: ${c.day.i} z 4 części.`):L('Championship day finished!','Dzień mistrzostw skończony!')} ${L('Together','Razem')}: ${c.day.s} / ${c.day.p}</b></p>`:''}<div class="row">${c.day?c.day.i<4&&S.day?btn('daygo',rnd(ROUNDS[c.day.i]),'go'):btn('page:plan',L('My plan','Mój plan'),'go'):(tbtn()||btn('cagain',L('Try again','Jeszcze raz'),'go'))+btn(p.y?'page:exams':'page:mocks',L('More exams','Inne egzaminy'),'q')}</div></div>${cat(c.score/p.pts>.5?'happy':'idle')}</div>${grid()}`;
   else if(!c.run)b=`<div class="two"><div><h2>${L('Paused','Pauza')}</h2><p class="sub">${c.lim?L('Time left','Pozostały czas'):L('Your time','Twój czas')}: ${clock(lim(c))}</p><div class="row">${btn('crun',L('Keep going','Dalej'),'go')}${btn('cquit',L('Stop the exam','Zakończ egzamin'),'q')}</div></div>${cat('sleep')}</div>`;
   else b=grid();
   V.innerHTML=top_(p.y?pname(p):`${pname(p)}: ${rnd(p.st)}`,c&&c.run?cclock()+btn('hand',L('Hand in','Oddaj'),'go'):'',p.y?'page:exams':'page:mocks')+`<section class="sheet flat"><div class="wrap">${b}</div></section>`;
@@ -1481,7 +1517,9 @@ function handin(over){
   // Contest rules: all points for a correct grid, half (rounded down) for a grid bigger than 6 by 6 that is at least half full with no mistake, otherwise none
   c.games.forEach(g=>{const q=PZ[g.q],P=PB(g.q),f=P.cells.filter(i=>g.val[i]),bad=f.some(i=>g.val[i]!==+q.s[i]);g.ok=!bad&&f.length===P.cells.length;g.bad=bad;g.got=g.ok?q.p:!bad&&P.cells.length>36&&f.length*2>=P.cells.length&&g.val.join('')!==q.g?Math.floor(q.p/2):0;c.score+=g.got;if(g.ok)S.rec[g.q]=S.rec[g.q]||{}});
   if(S.day&&c.pid===pidOf(S.day.y,ROUNDS[S.day.i])){S.day.s+=c.score;S.day.p+=p.pts;S.day.i++;c.day={...S.day};if(S.day.i===4){S.days.push({d:day(),y:S.day.y,s:S.day.s,p:S.day.p});S.day=null}}
-  S.fix=c.games.filter(g=>!g.ok).map(g=>g.q).slice(0,8);did('exam');
+  S.fix=c.games.filter(g=>!g.ok).map(g=>g.q).slice(0,8);
+  // For training, an exam counts after 30 minutes of work, or when at least half of the puzzles are filled in
+  c.short=c.t<1800&&c.games.filter(g=>PB(g.q).cells.every(i=>g.val[i])).length*2<c.games.length;if(!c.short)did('exam');
   const b=S.papers[c.pid];if(!b||c.score>b.s||c.score===b.s&&c.t<b.t)S.papers[c.pid]={s:c.score,t:c.t};
   S.ex.push({d:day(),pid:c.pid,s:c.score,p:p.pts,t:c.t});if(S.ex.length>200)S.ex.shift();soon();c.games.forEach(g=>g.ok&&jot({k:keyOf(PZ[g.q]),s:null,e:1,m:0,h:0,c:1}));S.pid=c.pid;beep(523,659,784,1047);go('paper');talk([c.day&&c.day.i===4?SAY.dayend():SAY.done()]);
 }
@@ -1561,7 +1599,7 @@ function win(){
   const o=p.q!=null?S.rec[p.q]:S.best[p.key],old=o&&o.t!=null?o.t:null,rec=old!==null&&sec!==null&&sec<old,nw={st:Math.max(st,o&&o.st||0),t:sec===null?old:old===null?sec:Math.min(old,sec)};
   if(p.q!=null)S.rec[p.q]=nw;else S.best[p.key]=nw;
   jot({k:keyOf(puz(p).d),s:sec,e:p.giv.filter((v,i)=>!v&&puz(p).used[i]).length,m:p.slips,h:p.hints});
-  if(p.q!=null)S.fix=(S.fix||[]).filter(q=>q!==p.q);did('puzzle');
+  const fx=p.q!=null&&(S.fix||[]).includes(p.q);if(fx)S.fix=S.fix.filter(q=>q!==p.q);did('puzzle',keyOf(puz(p).d),fx);
   save();beep(523,659,784,1047);
   const l=p.q!=null?ofType(keyOf(PZ[p.q])):[],nx=l.find(i=>!S.rec[i]);
   dialog(`${cat('happy')}<h2 id="wt" tabindex="-1">${L(`Well done, ${me()}!`,`Brawo, ${me()}!`)}</h2><div class="stars" role="img" aria-label="${L(`${st} of 3 stars`,`${st} z 3 gwiazdek`)}">${star(1)+star(st>1)+star(st>2)}</div>${st===3?'':`<p>${L('Fewer mistakes and less help earn more stars.','Mniej błędów i pomocy to więcej gwiazdek.')}</p>`}${sec===null?'':`<p>${L('Your time','Twój czas')}: <b>${clock(sec)}</b>. ${old===null?'':rec?L('A new best!','Nowy rekord!'):L('Your best','Rekord')+': '+clock(old)+'.'}</p>`}${t.length?`<ul>${t.map(k=>`<li><span>${TRICK[k]()}</span><b>${p.proof[k]}</b></li>`).join('')}</ul>`:''}<p>${L('Which number was the hardest to find?','Którą cyfrę było najtrudniej znaleźć?')}</p><div class="row">${tbtn()?tbtn():p.need?btn('more',L('Another puzzle','Kolejne zadanie'),'go'):nx!==undefined?btn('paperq:'+nx,L('Next puzzle','Następne zadanie'),'go'):''}${btn('leave',L('Finish','Koniec'))}</div>`);
@@ -1571,7 +1609,7 @@ function win(){
 /* ---------- What each button does ---------- */
 const nextStep=()=>find(puz(S.game),S.game.val);
 const ACT={...GHACT,...TACT,
-  home(){S.back=null;go('home')},page(v){if(S.view==='home')S.back=null;if(S.view==='speed'&&G)G.on=false;go(v);if(v==='today'&&!(live()&&(live().k||live().t>20))){const t=tr();talk([t.done.length===4?SAY.weekdone():t.fin===day()&&!live()?SAY.sesdone():SAY.today()])}if(v==='plan')talk([SAY.plan()])},
+  home(){S.back=null;go('home')},page(v){if(S.view==='home')S.back=null;if(S.view==='speed'&&G)G.on=false;go(v);if(v==='today'&&!(live()&&nDone(live().s))){const t=tr();talk([t.done.length===4?SAY.weekdone():t.fin===day()&&!live()?SAY.sesdone():SAY.today()])}if(v==='plan')talk([SAY.plan()])},
   dates(){const d=when();dialog(`<h2 id="wt" tabindex="-1">${L('Championship dates','Terminy mistrzostw')}</h2><form id="dt"><label>${L('School round','Etap szkolny')}<input type="date" id="d1" value="${d[0]}" required></label><label>${L('Final','Finał')}<input type="date" id="d2" value="${d[1]}" required></label><div class="row"><button class="go">${L('Save','Zapisz')}</button>${btn('close',L('Cancel','Anuluj'))}</div></form>`)},
   day(y){S.day={y:+y,i:0,s:0,p:0};ACT.daygo()},
   daygo(){const id=pidOf(S.day.y,ROUNDS[S.day.i]);S.pid=id;if(S.con&&!S.con.done&&S.con.pid===id)return go('paper');S.lim=45;ACT.cgo()},leave(){go(S.game.from||'home')},mute(){S.mute=!S.mute;beep(660);draw()},
@@ -1635,7 +1673,7 @@ document.addEventListener('keydown',e=>{
 });
 /* ---------- Clocks: they run only while on screen, and pause by themselves when the page is hidden ---------- */
 setInterval(()=>{
-  if(document.hidden)return;const c=S.con,p=S.game,k=document.getElementById('ck'),w=doing();if(w&&Date.now()-touched<3e5){addTime(day(),w,1);const o=live();if(o)o.t++;if(w[0]==='l'&&S.time[day()][w]%5===0)save()}
+  if(document.hidden)return;const c=S.con,p=S.game,k=document.getElementById('ck'),w=doing();if(w&&Date.now()-touched<3e5){addTime(day(),w,1);partTime(w);if(w[0]==='l'&&S.time[day()][w]%5===0)save()}
   if(c&&c.run&&(S.view==='paper'&&S.pid===c.pid||con())){c.t++;if(k)k.textContent=clock(lim(c));if(c.lim&&c.t>=c.lim*60)return handin(true);if(c.t%5===0)save()}
   else if(S.view==='speed'&&G&&G.on){G.t++;if(k)k.textContent=clock(G.k==='clock'?Math.max(0,60-G.t):G.t);if(G.k==='clock'&&G.t>=60)return gover()}
   else if(S.view==='play'&&p&&p.run&&!p.free&&!p.done){p.t++;if(k)k.textContent=clock(p.t);if(p.t%5===0)save()}

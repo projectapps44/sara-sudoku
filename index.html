@@ -223,6 +223,17 @@ body.cl .sheet{padding-bottom:84px}
 #tst{position:fixed;z-index:60;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-160%);display:flex;align-items:center;gap:12px;max-width:min(92vw,560px);padding:12px 24px 12px 14px;border-radius:99px;background:#3b1830;color:#fff;font:500 19px/1.25 Fredoka,sans-serif;pointer-events:none;visibility:hidden}#tst svg{flex:none;width:34px;height:34px;padding:5px;border-radius:50%;background:#c2185b;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#tst.on{animation:tst 4s ease both}@keyframes tst{0%{transform:translate(-50%,-160%);visibility:visible}9%,88%{transform:translate(-50%,0);visibility:visible}100%{transform:translate(-50%,-160%);visibility:hidden}}
 .tk .bar{width:min(260px,100%);height:8px;margin-top:8px;display:block}.tk .now .bar{background:var(--paper)}
 @media(prefers-reduced-motion:reduce){#tst.on{animation:tst 4s steps(1) both!important;animation-duration:4s!important}}
+/* summaries and stats */
+.mh{margin:30px 0 14px}.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.sbox{background:var(--soft);border-radius:28px;padding:20px 22px}.sbox h3{margin:0 0 12px;font-size:20px}.sbox .sbig{font:500 40px/1 Fredoka,sans-serif;margin:0 0 14px}.sbox ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.sbox li:not(.tp li){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.sbox .bar{width:100%;height:8px;background:var(--line)}.sbox li>.bar{grid-column:1/3}
+.tp{display:grid;gap:12px}.tp li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center}.tp .mini{width:52px;height:52px}.tp b{display:block;font:500 18px/1.2 Fredoka,sans-serif}.tp small{display:block;font-size:14px;line-height:1.3}.tp li .bar{margin-top:6px}.wt_{background:var(--mark)}.tp button{display:grid;grid-template-columns:52px minmax(0,1fr) 22px;gap:14px;align-items:center;text-align:left;background:var(--paper);border-radius:20px;padding:10px 12px;color:inherit;font:inherit}.go_{width:22px;fill:none;stroke:var(--hero);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dsh{display:flex;align-items:center;gap:20px;margin-bottom:16px}.dsh .cat{width:110px;flex:none}.dsh .sub{margin:4px 0 0}
+.vds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 4px}.vd{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--soft);border-radius:26px;padding:16px 18px}.vd .mini,.vd .cup{width:64px;height:64px}.vd small{font-size:15px}.vd b{display:block;font:500 23px/1.15 Fredoka,sans-serif}.vd p{margin:4px 0 0;font-size:15px}.vd.wk_{background:var(--mark)}
+.tms{list-style:none;margin:0;padding:0;display:grid;gap:8px}.tms li{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(74px,auto);gap:16px;align-items:center;background:var(--soft);border-radius:22px;padding:12px 20px 12px 14px}.tms .mini{width:54px;height:54px}.tms b{display:block;font:500 19px/1.2 Fredoka,sans-serif}.tms small{display:block;font-size:15px}.tms .bar{width:100%;height:10px;margin-top:8px;display:block;background:var(--line)}.tms em{font:500 19px Fredoka,sans-serif;white-space:nowrap}
+.dys{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.dys button{justify-items:start;text-align:left;padding:16px 18px;align-content:start;gap:4px}.dys em{font:500 26px/1.1 Fredoka,sans-serif;margin:4px 0}.dys small{font-size:14px;line-height:1.35}
+.lvs{list-style:none;margin:0;padding:0;display:grid;gap:8px}.lvs li{display:grid;grid-template-columns:46px minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1.2fr) 110px;gap:14px;align-items:center;background:var(--soft);border-radius:20px;padding:10px 16px}.lvs .mini{width:46px;height:46px}.lvs b{font:500 18px/1.2 Fredoka,sans-serif}.lvs small{font-size:15px}.lv{justify-self:start;border-radius:99px;padding:6px 14px;font:500 15px/1.2 Fredoka,sans-serif;background:var(--paper)}.lv.v2{background:var(--sun);color:#3b1830}.lv.v4{background:var(--hero);color:#fff}
+.stk{display:grid;gap:10px;justify-items:stretch}.dd li[data-a]{cursor:pointer}.dd li[data-a] span{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wt_{grid-column:1/3}.trn>.stk{grid-column:1/3}}
+@media(max-width:640px){.sgrid,.vds{grid-template-columns:minmax(0,1fr)}.wt_{grid-column:auto}.vd{grid-template-columns:54px minmax(0,1fr)}.vd>button{grid-column:1/3}.vd .mini,.vd .cup{width:54px;height:54px}.lvs li{grid-template-columns:40px minmax(0,1fr) auto}.lvs small{grid-column:2}.lvs small+small{grid-column:3;grid-row:2}.trn>.stk{grid-column:1;width:100%}}
 </style>
 <main id="v"></main>
 <div id="w" hidden></div>
@@ -786,7 +797,7 @@ prend:()=>L('Great practice, Sara! Now use it in a whole puzzle.','Świetne ćwi
 revend:()=>L('Review done! Your older tricks are still sharp.','Powtórka skończona! Pamiętasz starsze techniki.'),
 today:()=>L('Here is your training for today, Sara. Press the big button to start.','To twój dzisiejszy trening, Sara. Naciśnij duży przycisk, aby zacząć.'),
 sesdone:()=>L('Training done for today! Great work, Sara!','Dzisiejszy trening skończony! Świetna robota, Sara!'),
-weekdone:()=>L('You finished the whole week! Champions train like this.','Cały tydzień zaliczony! Tak trenują mistrzowie.'),
+daysum:()=>L('Look what you did, Sara! See where your time went, and what to practise next.','Zobacz, co zrobiłaś, Saro! Sprawdź, na co poszedł twój czas i co warto jeszcze poćwiczyć.'),weekdone:()=>L('You finished the whole week! Champions train like this.','Cały tydzień zaliczony! Tak trenują mistrzowie.'),
 gend:()=>L('Time! Look at your result.','Koniec! Zobacz swój wynik.'),
 gfind:()=>L('Find the square. Be quick, but look carefully.','Znajdź pole. Szybko, ale uważnie.'),gpair:()=>L('Spot the pair. Two squares with the same two notes.','Znajdź parę. Dwa pola z tymi samymi dwiema notatkami.'),
 gbad:()=>L('Spot the mistake. One number in each grid is wrong.','Znajdź błąd. W każdym diagramie jedna cyfra jest zła.'),gclock:()=>L('Beat the clock! How many can you do in one minute?','Pokonaj zegar! Ile zrobisz w minutę?')});
@@ -993,7 +1004,7 @@ function board(P,g,o={}){
 const btn=(a,t,c='',x='')=>`<button type="button" data-a="${a}" class="${c}" ${x}>${t}</button>`;
 const sound=()=>btn('mute',ic(S.mute?'nonote':'note'),'ic',`aria-label="${S.mute?L('Turn sounds on','Włącz dźwięki'):L('Turn sounds off','Wyłącz dźwięki')}"`);
 const voiceB=()=>btn('voice',ic(S.voice?'voice':'novoice'),'ic',`aria-pressed="${S.voice}" aria-label="${S.voice?L('Turn the voice off','Wyłącz głos'):L('Turn the voice on','Włącz głos')}"`);
-const top_=(t,x='',to='home')=>`<div class="top">${btn(to,ic(to==='home'?'home':'back'),'ic',`aria-label="${to==='home'?L('Home','Start'):L('Back','Wstecz')}"`)}<h2>${t}</h2>${x}${['paper','cplay','exams','new','progress','mocks'].includes(S.view)?'':voiceB()}</div>`;
+const top_=(t,x='',to='home')=>`<div class="top">${btn(to,ic(to==='home'?'home':'back'),'ic',`aria-label="${to==='home'?L('Home','Start'):L('Back','Wstecz')}"`)}<h2>${t}</h2>${x}${['paper','cplay','exams','new','progress','mocks','dsum'].includes(S.view)?'':voiceB()}</div>`;
 const langs=()=>`<div class="seg" role="group" aria-label="Language, język">${[['en','English'],['pl','Polski']].map(([k,t])=>btn('lang:'+k,t,'',`aria-pressed="${LANG===k}" lang="${k}"`)).join('')}</div>`;
 const say=(t,m='idle',v)=>`<div class="say">${cat(m)}<p aria-live="polite">${t}${v?btn('again2',ic('on'),'ic re',`aria-label="${L('Say it again','Powtórz')}"`):''}</p></div>`;
 const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -1019,7 +1030,7 @@ function home(){
   const card=(a,art,t,x)=>`<button class="card" data-a="${a}"><span class="art">${art}</span><b>${t}</b>${x}</button>`;
   V.className='';
   V.innerHTML=`<div class="hbar">${langs()}${voiceB()}${sound()}</div>${SITE&&ipad&&!asApp?`<div class="wrap"><div class="inst">${L('<b>Install first.</b> Tap the Share button in Safari, then “Add to Home Screen”. Always play from the kitten icon, so progress is kept.','<b>Najpierw zainstaluj.</b> Dotknij przycisku Udostępnij w Safari, a potem „Do ekranu początkowego”. Zawsze graj z ikony kotka, wtedy postępy zostaną zapisane.')}</div></div>`:''}<div class="wrap hero"><div><h1>${title()}</h1><div class="row">${btn('page:today',L('My training','Mój trening'),'go big')}${g?btn('resume',L('My puzzle','Moje zadanie'),'big'):''}</div></div><div class="kit">${cat('idle')}<div class="tag"><b>${kit()}</b>${pen('recat',L('Choose and name my kitten','Wybierz i nazwij kotka'))}</div></div></div>
-  <section class="sheet"><div class="wrap">${banner()}<div class="cards">${card('page:learn',lpic(2),L('Learn and train','Nauka i trening'),bar(nl,LES.length))}${card('page:new',pic('irr9'),L('New puzzles','Nowe zadania'),`<small>${L('Never run out','Bez końca')}</small>`)}${card('page:exams','<span class="pages"><i></i><i></i>'+pic('classic9')+'</span>',L('Past exams','Dawne egzaminy'),bar(nr,past))}${card('page:mocks','<span class="pages"><i></i><i></i>'+pic('samd6')+'</span>',L('Mock exams','Egzaminy próbne'),bar(mk,MOCKS.length))}</div><div class="row two2">${btn('page:progress',L('My progress','Moje postępy'),'q wide')}</div></div></section>`;
+  <section class="sheet"><div class="wrap">${banner()}<div class="cards">${card('page:learn',lpic(2),L('Learn and train','Nauka i trening'),bar(nl,LES.length))}${card('page:new',pic('irr9'),L('New puzzles','Nowe zadania'),`<small>${L('Never run out','Bez końca')}</small>`)}${card('page:exams','<span class="pages"><i></i><i></i>'+pic('classic9')+'</span>',L('Past exams','Dawne egzaminy'),bar(nr,past))}${card('page:mocks','<span class="pages"><i></i><i></i>'+pic('samd6')+'</span>',L('Mock exams','Egzaminy próbne'),bar(mk,MOCKS.length))}</div>${mystats()}<div class="row two2">${btn('page:progress',L('See everything','Zobacz wszystko'),'q wide')}</div></div></section>`;
 }
 /* ---------- Road to the 2027 championship. The dates are guesses from earlier years until somebody sets the real ones. ---------- */
 const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
@@ -1064,12 +1075,11 @@ function stats(){
     const r={k,n:l.length,need:q.length?care(q.slice(-3)):0};
     if(t.length>=4){const n=Math.min(3,t.length>>1);r.a=pace(t.slice(0,n));r.b=pace(t.slice(-n));r.up=Math.round((1-r.b/r.a)*100)}
     if(q.length>=4){const n=Math.min(3,q.length>>1);r.m0=care(q.slice(0,n));r.m1=care(q.slice(-n))}return r});
-  const next=types.filter(t=>CORE.includes(t.k)&&t.n<2)[0]||types.slice().sort((a,b)=>b.need-a.need||a.n-b.n)[0];
-  return{solved,streak,types,next:next.k};
+  return{solved,streak,types,next:wants()[0].k};
 }
 /* ---------- Minutes: S.time[day][what] = seconds. what is l|lesson, n|type (new puzzle), p|type (one past or mock puzzle), e|paper (exam), s|type (solved before minutes were counted) ----------
    It runs only while the page is open on a lesson, a running puzzle or a running exam, and stops after 5 minutes without a touch. */
-let touched=Date.now();for(const e of['pointerdown','keydown'])document.addEventListener(e,()=>{touched=Date.now()},true);
+let touched=Date.now();for(const e of['pointerdown','keydown'])document.addEventListener(e,()=>{touched=Date.now()},true);document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('li[data-a]')){e.preventDefault();e.target.click()}});
 const doing=()=>{const p=S.game,c=S.con;if(c&&c.run&&(S.view==='paper'&&S.pid===c.pid||con()))return'e|'+c.pid;if(S.view==='lesson')return S.rv?'r|0':'l|'+S.lv;if(S.view==='speed')return G&&G.on?'g|'+G.k:'';if(S.view==='play'&&p&&!p.done&&(p.run||p.free))return(p.q!=null?'p|':'n|')+keyOf(puz(p).d);return''};
 const addTime=(d,k,n)=>{const t=S.time[d]=S.time[d]||{};t[k]=(t[k]||0)+n};
 const seedTime=()=>{S.time={};S.log.forEach(e=>{if(e.k&&e.s)addTime(e.d,'s|'+e.k,e.s)});S.ex.forEach(e=>{if(e.t)addTime(e.d,'e|'+e.pid,e.t)})};
@@ -1100,14 +1110,16 @@ function progress(){
     if(!o.length)o.push(trend(1,L(`${4-t.n>0?4-t.n:1} more to see a trend`,`Jeszcze ${4-t.n>0?4-t.n:1}, aby zobaczyć zmianę`),1));
     return `<li>${pic(t.k)}<b>${tn(t.k)}</b><span>${t.n} ×</span><div>${o.join('')}</div></li>`};
   sheet(L('My progress','Moje postępy'),'',`<div class="sts">${stat(s.solved.length,L(s.solved.length===1?'puzzle solved':'puzzles solved',plural(s.solved.length,'zadanie rozwiązane','zadania rozwiązane','zadań rozwiązanych')))}${stat(s.streak,L(s.streak===1?'day in a row':'days in a row',plural(s.streak,'dzień z rzędu','dni z rzędu','dni z rzędu')))}${stat(`${nl}/${LES.length}`,L('lessons done','lekcji'))}${stat(S.ex.length?best+'%':'–',L('best exam','najlepszy egzamin'))}</div>
-  <div class="rule">${pic(s.next)}<p><small>${L('Practise next','Teraz poćwicz')}</small><br>${tn(s.next)}</p>${btn('new:'+s.next,L('Go','Zaczynam'),'go')}</div>
+  <div class="rule">${pic(s.next)}<p><small>${L('Practise next','Teraz poćwicz')}</small><br>${tn(s.next)}</p>${btn(goTo(s.next),L('Go','Zaczynam'),'go')}</div>
+  ${sumList()}
   <h3>${L('Puzzles each day','Zadania każdego dnia')}</h3><div class="days" role="img" aria-label="${D.filter(x=>x[1]).map(([d,n])=>`${dayFull(d)}: ${n}`).join(', ')||L('No puzzles yet','Jeszcze nic')}">${D.map(([d,n])=>`<div data-tip="${dayFull(d)}: ${puzzles(n)}"><em>${n||''}</em><i style="height:${n/mx*100}%"></i><span>${dayName(d)}</span></div>`).join('')}</div>
   ${(w=>{const l=Object.entries(w).sort((a,b)=>b[1]-a[1]),t=l.reduce((a,x)=>a+x[1],0);return l.length?`<h3>${L('My time in the last 7 days','Mój czas z ostatnich 7 dni')}: ${mins(t)}</h3><ul class="exs">${l.map(([k,n])=>`<li><span>${KIND[k]()}</span><span class="bar"><i style="width:${n/l[0][1]*100}%"></i></span><b>${mins(n)}</b></li>`).join('')}</ul>`:''})(timeIn(range(7).map(i=>day(i)),kindOf))}
   <h3>${L('How I am improving','Jak mi idzie')}</h3>${known.length?`<ul class="imp">${known.map(row).join('')}</ul><p class="note">${L('Speed is the time for one empty square. The first puzzles are compared with the latest ones.','Tempo to czas na jedno puste pole. Porównujemy pierwsze zadania z ostatnimi.')}</p>`:`<p>${L('Solve a few puzzles and your progress will show here.','Rozwiąż kilka zadań, a tutaj pojawią się postępy.')}</p>`}
+  ${levelList()}
   ${S.ex.length?`<h3>${L('Exam scores','Wyniki egzaminów')}</h3><ul class="exs">${S.ex.slice(-8).reverse().map(e=>`<li><span>${pname(PAPERS[e.pid])}<small>${dayFull(e.d)}</small></span><span class="bar"><i style="width:${e.s/e.p*100}%"></i></span><b>${e.s} / ${e.p}</b></li>`).join('')}</ul>`:''}
   <div class="acc${S.open==='bk'?' on':''}"><button type="button" data-a="open:bk" aria-expanded="${S.open==='bk'}"><b>${L('For parents: backup','Dla rodziców: kopia')}</b></button>${S.open==='bk'?`<div class="bk"><p>${L('Progress lives in this browser. Copy this code and keep it safe, or paste a code to bring progress back.','Postępy są w tej przeglądarce. Skopiuj ten kod i zachowaj go albo wklej kod, aby przywrócić postępy.')}</p><textarea id="bkt" rows="3" spellcheck="false" aria-label="${L('Progress code','Kod postępów')}">${pack()}</textarea><div class="row">${btn('copy',L('Copy','Kopiuj'),'go')}${btn('restore',L('Bring back from code','Przywróć z kodu'))}</div><p id="bkm" aria-live="polite"></p></div>`:''}</div>${ghBox()}`);
 }
-const KEEP=['tr','wks','sk','gm','fix','time','dates','days','lang','name','cat','coat','les','rec','papers','best','log','ex','voice','mute'];
+const KEEP=['sum','tr','wks','sk','gm','fix','time','dates','days','lang','name','cat','coat','les','rec','papers','best','log','ex','voice','mute'];
 const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))));
 /* ---------- Sending progress to a private GitHub repository (parents turn this on) ----------
    The key is kept on this device only. It is never part of the progress data, the backup code or the files that are sent. */
@@ -1177,7 +1189,7 @@ function dash(){
   // This week
   const wk=weekSec(),p=Math.min(1,wk/60/WMIN),C=2*Math.PI*62;
   o.push(card(36,116,808,190),`<circle cx="136" cy="211" r="62" class="tr"/>`);if(p)o.push(`<circle cx="136" cy="211" r="62" class="rg" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 136 211)"/>`);
-  o.push(T(136,213,'h2',`${Math.floor(wk/3600)}:${String(Math.floor(wk/60)%60).padStart(2,'0')}`,'middle'),T(136,235,'sm','of 3:00 h','middle'),T(236,166,'h3',t.done.length===4?'This week: complete!':'This week'));
+  o.push(T(136,213,'h2',`${Math.floor(Math.round(wk/60)/60)}:${String(Math.round(wk/60)%60).padStart(2,'0')}`,'middle'),T(136,235,'sm','of 3:00 h','middle'),T(236,166,'h3',t.done.length===4?'This week: complete!':'This week'));
   sess().forEach((z,i)=>{const x=236+i*150,d=t.done.includes(i),n=nDone(i);o.push(`<rect x="${x}" y="186" width="136" height="94" rx="16" class="${d?'on':'in'}"/>`,T(x+16,214,d?'b w':'b','Day '+(i+1)),T(x+16,236,d?'sm w':'sm',mnt(z)+' min'),T(x+16,264,d?'sm w':'sm',d?'Done':n?`${n} of ${z.length} parts`:'To do'));if(d)o.push(`<path class="ck" d="M${x+104} 208l6 6 11-12"/>`)});
   // Four numbers
   const best=Math.max(0,...S.ex.map(e=>Math.round(e.s/e.p*100)));
@@ -1229,7 +1241,7 @@ function report(){
 
 ## What to practise
 
-- **Next:** ${tn(s.next)}
+- **Most important for the competition:** ${wants().map(x=>`${tn(x.k)} (${LVN()[x.lv].toLowerCase()}, ${Math.round(x.share*100)}% of exam points)`).join('; ')}
 ${hard.length?`- **Most mistakes and help lately:** ${hard.map(r=>tn(r.t.k)).join(', ')}\n`:''}${slow.length?`- **Getting slower:** ${slow.map(r=>tn(r.t.k)).join(', ')}\n`:''}${none.length?`- **Main types not tried yet:** ${none.map(tn).join(', ')}\n`:''}
 
 <details><summary><b>All the numbers</b></summary>
@@ -1271,6 +1283,14 @@ ${Object.keys(kw).length?`| Day | What | Time |
 ${wk.filter(d=>S.time[d]).map(d=>Object.entries(S.time[d]).sort((a,b)=>b[1]-a[1]).map(([k,n],i)=>`| ${i?'':date(d)} | ${kindOf(k)==='s'?'Puzzle':KIND[kindOf(k)]()}: ${what(k)} | ${mins(n)} |`).join('\n')).join('\n')}`:'No play in the last 7 days.'}
 
 Time counts only while a lesson, puzzle or exam is open and running. It stops when the game is paused or closed, and after 5 minutes without a touch.`:'No time counted yet.'}
+
+</details>
+
+<details><summary><b>Her training days</b></summary>
+
+${(S.sum||[]).length?`| Training day | Time | What she did | Strongest | To practise |
+|---|--:|---|---|---|
+${S.sum.slice(-16).reverse().map(r=>{const l=topics(r),v=verdict(l);return`| ${date(r.d)}, day ${r.s+1} | ${mins(secOf(r))} | ${l.map(x=>`${x.name}${x.sec?' '+mins(x.sec):''}${x.txt.length?' ('+x.txt.join('; ')+')':''}`).join('<br>')} | ${v.best?v.best.name:'–'} | ${v.weak?v.weak.name:'–'} |`}).join('\n')}`:'Shows after her first full training day.'}
 
 </details>
 
@@ -1375,6 +1395,7 @@ function lessonDone(){
   for(const k in n.res){const o=S.sk[k]||{c:0};S.sk[k]={d:day(),ok:n.res[k].filter(Boolean).length,n:n.res[k].length,c:o.c+1}}
   beep(523,659,784,1047);
   if(n.sh>n.S.filter(x=>x.pr).length/2){n.skip=1;return}
+  for(const k in n.res)note('l',[+k,n.res[k].filter(Boolean).length,n.res[k].length],nextDay());
   if(S.rv)did('rev');else{const nw=!S.les[S.lv];tr();if(nw)jot({l:S.lv});S.les[S.lv]=1;if(nw||!undone().length){tr().lt=S.lv;did('lesson')}}soon();
 }
 // Older lessons that were not practised for six days, the longest ago first
@@ -1397,7 +1418,7 @@ function gtap(i,v){
 }
 function gover(){
   const g=G,c=g.k==='clock',v=c?g.r:g.t;g.on=false;S.gm=S.gm||{};const o=S.gm[g.k],rec=!o||(c?v>o.b:v<o.b);
-  S.gm[g.k]={b:rec?v:o.b,n:(o?o.n:0)+1,d:day(),l:v};g.end={v,b:S.gm[g.k].b,rec:rec&&(!c||v>0)};ui=clean();beep(523,659,784,1047);if(!c||v>=3)did('game');soon();draw();talk([SAY.gend()]);
+  S.gm[g.k]={b:rec?v:o.b,n:(o?o.n:0)+1,d:day(),l:v};g.end={v,b:S.gm[g.k].b,rec:rec&&(!c||v>0)};ui=clean();beep(523,659,784,1047);note('g',[g.k,v,g.end.rec?1:0],nextDay());if(!c||v>=3)did('game');soon();draw();talk([SAY.gend()]);
 }
 /* ---------- The week: 3 hours in four training days. Everything ticks itself off, also when she plays without opening My training.
    S.tr = {w Monday, p kind of week, done finished days, g {day: {d parts done, n puzzles per part, m seconds per part}}, on last day of training, fin last finished day, lt last new lesson} ---------- */
@@ -1407,7 +1428,7 @@ const monday=()=>day((new Date().getDay()+6)%7),undone=()=>LES.map((_,i)=>i).fil
 function tr(){
   const w=monday();
   if(!S.tr||S.tr.w!==w){const odd=Math.round(new Date(w+'T12:00')/6048e5)%2,late=away(when()[0])<7;S.tr={w,p:!late&&undone().length?'a':odd&&DAYS().length?'c':'b',done:[],g:{},lt:S.tr?S.tr.lt:null}}
-  if(!S.tr.g)moveTr(S.tr);
+  if(!S.tr.g)moveTr(S.tr);if(!S.sum)sumInit();
   return S.tr;
 }
 const sess=(t=tr())=>WEEKS[t.p],nextDay=(t=tr())=>range(4).find(i=>!t.done.includes(i)),part=(s,t=tr())=>t.g[s]=t.g[s]||{d:{},n:{},m:{}},nDone=s=>{const t=tr();return t.done.includes(s)?sess(t)[s].length:t.g[s]?Object.keys(t.g[s].d).length:0},mnt=l=>l.reduce((a,k)=>a+TASK[k]()[1],0);
@@ -1421,7 +1442,7 @@ function check(s,i){
   const t=tr(),g=part(s),z=sess()[s],k=z[i];if(g.d[i])return;g.d[i]=1;t.on=day();
   if(k==='exam'&&!(S.fix||[]).length&&z[i+1]==='fix')g.d[i+1]=1;
   const all=z.every((_,j)=>g.d[j]);
-  if(all){t.done.push(s);t.fin=day();if(t.done.length===4){S.wks=S.wks||[];if(!S.wks.includes(t.w))S.wks.push(t.w)}}
+  if(all){closeDay(s);t.done.push(s);t.fin=day();if(t.done.length===4){S.wks=S.wks||[];if(!S.wks.includes(t.w))S.wks.push(t.w)}}
   if(!moving)toast(TASK[k]()[0]+(all?'. '+L('Training day done!','Dzień treningu zaliczony!'):''));soon();
 }
 // Which open part a puzzle counts for: a mistake from the last exam, the warm-up, the new trick, or types to practise
@@ -1456,7 +1477,7 @@ function moveTr(t){
   moving=false;
 }
 const toast=t=>{let e=document.getElementById('tst');if(!e){e=document.createElement('div');e.id='tst';e.setAttribute('role','status');document.body.append(e)}e.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500 9-10"/></svg><b>${t}</b>`;e.className='';void e.offsetWidth;e.className='on'};
-const tbtn=()=>{const t=tr(),o=live();return o&&!(t.fin===day()&&!nDone(o.s))?btn('tnext',L('Next','Dalej')+': '+TASK[o.k]()[0],'go'):t.fin===day()?btn('page:today',L('My training','Mój trening'),'go'):''};
+const tbtn=()=>{const t=tr(),o=live();return o&&!(t.fin===day()&&!nDone(o.s))?btn('tnext',L('Next','Dalej')+': '+TASK[o.k]()[0],'go'):t.fin===day()?btn('sum:last',L('See my day','Zobacz mój dzień'),'go'):''};
 const known=()=>{const s=stats().types.filter(t=>{const l=lesOf(t.k);return l===0||S.les[l]}),c=s.filter(t=>CORE.includes(t.k)&&t.n<2);return[...c,...s.filter(t=>!c.includes(t)).sort((a,b)=>b.need-a.need||a.n-b.n)].map(t=>t.k)};
 // The easier rounds come first, the grand finals last
 const RK=['Qualifier',...ROUNDS];
@@ -1478,17 +1499,80 @@ function launch(){
   if(k==='day'){if(S.day)return ACT.daygo();const y=DAYS().filter(y=>!S.days.some(d=>d.y===y));return ACT.day((y.length?y:DAYS())[0])}
   S.pid=nextPaper();S.lim=45;S.con=null;go('paper');
 }
-const weekRing=()=>{const s=weekSec(),p=Math.min(1,s/60/WMIN),h=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');return `<div class="wr"><svg class="ring" viewBox="0 0 80 80" role="img" aria-label="${mins(s)} / 3 h"><circle cx="40" cy="40" r="33"/>${p?`<circle class="on" cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="${p*100} 100" transform="rotate(-90 40 40)"/>`:''}<text x="40" y="42">${h(Math.floor(s/60))}</text><text x="40" y="54" class="sm">${L('of 3:00','z 3:00')}</text></svg></div>`};
-const dayDots=()=>{const t=tr(),n=nextDay();return `<ol class="dd">${range(4).map(i=>`<li class="${t.done.includes(i)?'ok':i===n?'now':''}"><i>${t.done.includes(i)?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>':i+1}</i><span>${L('Day','Dzień')} ${i+1}</span><small>${mnt(sess()[i])} min</small></li>`).join('')}</ol>`};
+/* ---------- What she did and how it went. Each training day keeps a record: t seconds per activity, p puzzles [type, seconds, mistakes, help],
+   l lessons and reviews [lesson, right first time, questions], g games [game, result, new best], x exams [paper, points, of, seconds, [type, right] per puzzle she worked on].
+   S.sum holds the finished days: {w Monday, s day 0 to 3, d date, ...record}. ---------- */
+const blank=()=>({t:{},p:[],l:[],g:[],x:[]}),recOf=s=>{const g=part(s);return g.r=g.r||blank()};
+const examSlot=()=>{const t=tr(),s=nextDay();return[s,...range(4)].find(x=>x!==undefined&&!t.done.includes(x)&&sess()[x].some((k,i)=>(k==='exam'||k==='day')&&!part(x).d[i]))};
+const slotOf=w=>{const q=S.game&&S.game.q;return w[0]==='e'?examSlot()??nextDay():w[0]==='n'||w[0]==='p'?(puzzlePart(w.slice(2),q!=null&&(S.fix||[]).includes(q))||[nextDay()])[0]:nextDay()};
+const note=(k,e,s)=>{if(s!==undefined)recOf(s)[k].push(e)};
+function fromDate(d){
+  const r=blank();r.t={...(S.time[d]||{})};S.log.filter(e=>e.d===d&&e.k&&!e.c).forEach(e=>r.p.push([e.k,e.s,e.m,e.h]));
+  Object.entries(S.sk||{}).filter(([,o])=>o.d===d).forEach(([i,o])=>r.l.push([+i,o.ok,o.n]));Object.entries(S.gm||{}).filter(([,o])=>o.d===d).forEach(([k,o])=>r.g.push([k,o.l,o.l===o.b?1:0]));
+  S.ex.filter(e=>e.d===d).forEach(e=>r.x.push([e.pid,e.s,e.p,e.t,[]]));return r;
+}
+// Once, for the days before records were kept
+function sumInit(){
+  S.sum=[];const t=S.tr;if(t.fin&&t.done.length)S.sum.push({w:t.w,s:t.done[t.done.length-1],d:t.fin,...fromDate(t.fin)});
+  const s=nextDay();if(s!==undefined&&t.fin!==day())part(s).r=fromDate(day());
+}
+function closeDay(s){const t=tr(),r=recOf(s);S.sum=S.sum||[];S.sum.push({w:t.w,s,d:day(),...r});if(S.sum.length>90)S.sum.shift();delete t.g[s].r}
+/* One line per topic of a day: how long, how it went, and a score from 0 to 1 when there is enough to judge */
+function topics(r){
+  const o={},T=(id,name,act)=>o[id]=o[id]||{id,name,act,sec:0,txt:[],sc:[]},ty=k=>T('t'+k,tn(k),'new:'+k);
+  for(const[k,n]of Object.entries(r.t)){const i=k.slice(2);if('nps'.includes(k[0]))ty(i).sec+=n;else if(k[0]==='l')T('l'+i,lesName(+i),'learn:'+i).sec+=n;else if(k[0]==='e')T('e'+i,pname(PAPERS[i]),'').sec+=n;else if(k[0]==='g')T('g'+i,GAMES[i].n(),'game:'+i).sec+=n;else T('r',L('Review','Powtórka'),'review').sec+=n}
+  const P={};r.p.forEach(e=>(P[e[0]]=P[e[0]]||[]).push(e));
+  for(const k in P){const l=P[k],m=l.reduce((a,e)=>a+e[2],0),h=l.reduce((a,e)=>a+e[3],0),x=ty(k);x.txt.push(puzzles(l.length)+', '+(m+h?[m?errs(m):'',h?helps(h):''].filter(Boolean).join(', '):L('no mistakes','bez błędów')));x.sc.push([1-Math.min(1,(m+h)/l.length*.15),l.length]);x.n=l.length}
+  r.l.forEach(([i,ok,n])=>{const x=T('l'+i,lesName(+i),'learn:'+i);x.txt.push(L(`${ok} of ${n} right first time`,`${ok} z ${n} dobrze za pierwszym razem`));x.sc.push([ok/n,n>=4?2:1])});
+  r.g.forEach(([k,v,b])=>{const x=T('g'+k,GAMES[k].n(),'game:'+k);x.txt.push((k==='clock'?L(`${v} in a minute`,`${v} w minutę`):clock(v))+(b?', '+L('best result','najlepszy wynik'):''))});
+  r.x.forEach(([p,s,m,t,l])=>{{const x=T('e'+p,pname(PAPERS[p]),'');x.act='paper:'+p;x.txt.push(`${s} / ${pts(m)}`);x.sc.push([s/m,2])}const E={};(l||[]).forEach(([k,ok])=>(E[k]=E[k]||[]).push(ok));for(const k in E){const x=ty(k),ok=E[k].filter(Boolean).length;x.txt.push(L(`Exam: ${ok} of ${E[k].length} correct`,`Egzamin: ${ok} z ${E[k].length} dobrze`));x.sc.push([ok/E[k].length,E[k].length])}});
+  return Object.values(o).filter(x=>x.sec>=20||x.txt.length).map(x=>({...x,score:x.sc.length?x.sc.reduce((a,[v,w])=>a+v*w,0)/x.sc.reduce((a,[,w])=>a+w,0):null})).sort((a,b)=>b.sec-a.sec);
+}
+const errs=n=>n+' '+L(n===1?'mistake':'mistakes',plural(n,'błąd','błędy','błędów')),helps=n=>L(n===1?'1 help':`${n} helps`,`${n} × pomoc`);
+// The best topic, and the weakest one when something really went less well
+function verdict(l){const a=l.filter(x=>x.score!=null).sort((x,y)=>y.score-x.score||y.sec-x.sec),b=a[0],w=a[a.length-1];return{best:b&&b.score>=.7?b:null,weak:w&&w.score<.75&&w!==(b&&b.score>=.7?b:null)?w:null}}
+const secOf=r=>Object.values(r.t).reduce((a,b)=>a+b,0),sumAt=()=>(S.sum||[]).find(x=>x.w+x.s===S.ds);
+const tpic=x=>x.id[0]==='t'?pic(x.id.slice(1)):x.id[0]==='l'?lpic(+x.id.slice(1)):x.id[0]==='g'?GPIC(x.id.slice(1)):x.id[0]==='e'?pic('samd6'):lpic(0);
+function dsum(){
+  const r=sumAt();if(!r)return go('progress');
+  const l=topics(r),v=verdict(l),mx=Math.max(1,...l.map(x=>x.sec)),sec=secOf(r),ok=r.l.reduce((a,x)=>a+x[1],0),q=r.l.reduce((a,x)=>a+x[2],0),i=S.sum.indexOf(r),cardV=(x,t,c)=>`<div class="vd ${c}">${tpic(x)}<div><small>${t}</small><b>${x.name}</b><p>${x.txt.join('. ')}</p></div>${c==='wk_'&&x.act?btn(x.act,L('Practise','Poćwicz'),'go'):''}</div>`;
+  sheet(`${L('Training day','Dzień treningu')} ${r.s+1}`,'',`<div class="dsh">${cat('happy')}<div><h2>${L('What I did','Co zrobiłam')}</h2><p class="sub">${dayFull(r.d)}</p></div></div>
+  <div class="sts">${stat(mins(sec),L('time playing','czas gry'))}${stat(r.p.length,L(r.p.length===1?'puzzle solved':'puzzles solved',plural(r.p.length,'zadanie rozwiązane','zadania rozwiązane','zadań rozwiązanych')))}${q?stat(`${ok}/${q}`,L('right first time','dobrze od razu')):r.x.length?stat(Math.round(r.x[0][1]/r.x[0][2]*100)+'%',L('exam','egzamin')):''}${stat(l.length,L(l.length===1?'topic':'topics',plural(l.length,'temat','tematy','tematów')))}</div>
+  ${v.best||v.weak?`<div class="vds">${v.best?cardV(v.best,L('My strongest today','Dziś najlepiej'),'st_'):''}${v.weak?cardV(v.weak,L('Practise this more','To jeszcze poćwicz'),'wk_'):`<div class="vd">${cup}<div><small>${L('Practise this more','To jeszcze poćwicz')}</small><b>${L('Nothing was hard today','Dziś nic nie było trudne')}</b></div></div>`}</div>`:''}
+  <h3>${L('How I spent my time','Na co poszedł mój czas')}</h3><ul class="tms">${l.map(x=>`<li>${tpic(x)}<div><b>${x.name}</b>${x.txt.length?`<small>${x.txt.join('. ')}</small>`:''}<span class="bar"><i style="width:${x.sec/mx*100}%"></i></span></div><em>${x.sec?mins(x.sec):''}</em></li>`).join('')}</ul>
+  <div class="row two2">${i>0?btn('sum:'+S.sum[i-1].w+S.sum[i-1].s,L('Day before','Poprzedni dzień'),'q'):''}${btn('page:today',L('My training','Mój trening'),'go')}${i<S.sum.length-1?btn('sum:'+S.sum[i+1].w+S.sum[i+1].s,L('Next day','Następny dzień'),'q'):''}</div>`);
+}
+/* ---------- What matters for the competition: how many exam points a type gives, and how ready she is for it ---------- */
+const SHARE=(()=>{const o={};let t=0;PZ.forEach(q=>{if(q.y&&q.n>4){const k=keyOf(q);o[k]=(o[k]||0)+q.p;t+=q.p}});for(const k in o)o[k]/=t;return o})();
+function levels(){
+  const all=timeIn(Object.keys(S.time),k=>'nps'.includes(k[0])?k.slice(2):null);
+  return Object.keys(TY).map(k=>{const l=S.log.filter(e=>e.k===k),q=l.filter(e=>!e.c).slice(-5),care=q.length?avg(q.map(e=>e.m+e.h)):null,n=l.length,ready=Math.min(1,n/6)*(care==null?n?.8:0:1-Math.min(.7,care*.12));
+    const lv=!n?0:n<3?1:care!=null&&care>=3?2:care==null||care>1?3:4;return{k,n,care,lv,sec:all[k]||0,share:SHARE[k]||0,want:(SHARE[k]||0)*(1-ready)}});
+}
+const LVN=()=>[L('Not tried yet','Jeszcze nie próbowane'),L('Just started','Dopiero zaczęte'),L('Needs practice','Wymaga ćwiczeń'),L('Getting there','Coraz lepiej'),L('Strong','Mocna strona')];
+const wants=()=>levels().sort((a,b)=>b.want-a.want).slice(0,3);
+// A type she has no lesson for yet starts with the lesson
+const goTo=k=>{const l=lesOf(k);return l&&!S.les[l]?'learn:'+l:'new:'+k};
+function mystats(){
+  const wk=Object.entries(timeIn(range(7).map(i=>day(i)),kindOf)).sort((a,b)=>b[1]-a[1]),tot=wk.reduce((a,x)=>a+x[1],0),lv=levels(),most=lv.filter(x=>x.sec>=30||x.n).sort((a,b)=>b.sec-a.sec||b.n-a.n).slice(0,3),mx=Math.max(1,...most.map(x=>x.sec));
+  return`<h2 class="mh">${L('My stats','Moje statystyki')}</h2><div class="sgrid"><div class="sbox"><h3>${L('My last 7 days','Moje ostatnie 7 dni')}</h3>${tot?`<p class="sbig">${mins(tot)}</p><ul>${wk.slice(0,5).map(([k,n])=>`<li><span>${KIND[k]()}</span><b>${mins(n)}</b><span class="bar"><i style="width:${n/wk[0][1]*100}%"></i></span></li>`).join('')}</ul>`:`<p>${L('Play something and you will see where your time goes.','Zagraj, a zobaczysz, na co idzie twój czas.')}</p>`}</div>
+  <div class="sbox"><h3>${L('I practise these most','To ćwiczę najczęściej')}</h3>${most.length?`<ul class="tp">${most.map(x=>`<li>${pic(x.k)}<div><b>${tn(x.k)}</b><small>${puzzles(x.n)}${x.sec?', '+mins(x.sec):''}</small><span class="bar"><i style="width:${x.sec/mx*100}%"></i></span></div></li>`).join('')}</ul>`:`<p>${L('Solve a few puzzles first.','Najpierw rozwiąż kilka zadań.')}</p>`}</div>
+  <div class="sbox wt_"><h3>${L('Practise more for the contest','Poćwicz przed konkursem')}</h3><div class="tp">${wants().map(x=>`<button data-a="${goTo(x.k)}">${pic(x.k)}<span><b>${tn(x.k)}</b><small>${LVN()[x.lv]}. ${L(`${Math.round(x.share*100)}% of exam points`,`${Math.round(x.share*100)}% punktów na egzaminach`)}</small></span><svg class="go_" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}</div></div></div>`;
+}
+const sumList=()=>(S.sum||[]).length?`<h3>${L('My training days','Moje dni treningu')}</h3><div class="tiles dys">${S.sum.slice(-12).reverse().map(r=>{const v=verdict(topics(r));return `<button data-a="sum:${r.w}${r.s}"><b>${L('Day','Dzień')} ${r.s+1}</b><small>${dayFull(r.d)}</small><em>${mins(secOf(r))}</em><small>${puzzles(r.p.length)}${v.best?'<br>'+L('Best','Najlepiej')+': '+v.best.name:''}</small></button>`}).join('')}</div>`:'';
+const levelList=()=>{const l=levels().sort((a,b)=>b.share-a.share),mx=Math.max(1,...l.map(x=>x.sec));return `<h3>${L('Every type for the contest','Wszystkie rodzaje na konkurs')}</h3><ul class="lvs">${l.map(x=>`<li>${pic(x.k)}<b>${tn(x.k)}</b><span class="lv v${x.lv}">${LVN()[x.lv]}</span><small>${puzzles(x.n)}${x.sec?', '+mins(x.sec):''}</small><small>${L(`${Math.max(1,Math.round(x.share*100))}% of points`,`${Math.max(1,Math.round(x.share*100))}% punktów`)}</small></li>`).join('')}</ul><p class="note">${L('Strong means at least 3 puzzles with almost no mistakes or help lately. The points come from past exams.','Mocna strona to co najmniej 3 zadania, ostatnio prawie bez błędów i pomocy. Punkty pochodzą z dawnych egzaminów.')}</p>`};
+const weekRing=()=>{const s=weekSec(),p=Math.min(1,s/60/WMIN),h=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');return `<div class="wr"><svg class="ring" viewBox="0 0 80 80" role="img" aria-label="${mins(s)} / 3 h"><circle cx="40" cy="40" r="33"/>${p?`<circle class="on" cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="${p*100} 100" transform="rotate(-90 40 40)"/>`:''}<text x="40" y="42">${h(Math.round(s/60))}</text><text x="40" y="54" class="sm">${L('of 3:00','z 3:00')}</text></svg></div>`};
+const dayDots=()=>{const t=tr(),n=nextDay();return `<ol class="dd">${range(4).map(i=>`<li class="${t.done.includes(i)?'ok':i===n?'now':''}"${(S.sum||[]).some(x=>x.w===t.w&&x.s===i)?` data-a="sum:${t.w}${i}" role="button" tabindex="0" aria-label="${L('What I did on day','Co zrobiłam, dzień')} ${i+1}"`:''}><i>${t.done.includes(i)?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>':i+1}</i><span>${L('Day','Dzień')} ${i+1}</span><small>${mnt(sess()[i])} min</small></li>`).join('')}</ol>`};
 const TPIC=k=>k==='les'?(undone().length?lpic(undone()[0]):lpic(2)):k==='use'?(()=>{const l=tr().lt??undone()[0]??0;return pic(LES[l].go?LES[l].go[0]:'classic9')})():k==='weak'?pic(known()[0]):k==='exam'?pic('samd6'):k==='fix'?pic('classic9'):k==='rev'?lpic(0):k==='game'?'<svg class="mini wt" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.500" r="8.500" class="sw"/><path class="sh" d="M12 9v4.500l3 2M9.500 2h5M12 2v3M19 6l1.500 1.500"/></svg>':pic(k);
 const GPIC=k=>k==='find'?lpic(0):k==='pair'?lpic(3):k==='bad'?mini(build({t:'classic',n:6,W:6,H:6}),{g:[...'123456456123231564564231312645645312'].map((v,i)=>i===15?6:+v),hot:[15]}):TPIC('game');
 function today(){
   const t=tr(),all=t.done.length===4,o=all?null:now_(),s=o?o.s:0,k=o?o.i:0,z=all?[]:sess()[s],fin=t.fin===day()&&!all&&!nDone(s)&&!Object.keys(o.g.n).length;
   const sub={les:()=>undone().length?lesName(undone()[0]):'',use:()=>{const l=t.lt;return l!=null&&LES[l].go&&o.g.d[z.indexOf('lesson')]?tn(LES[l].go[0]):''},weak:()=>known().slice(0,2).map(tn).join(', '),exam:()=>L('45 minutes, no help','45 minut, bez pomocy')};
-  sheet(L('My training','Mój trening'),'',`<div class="trn">${weekRing()}<div><h2>${all?L('Week complete!','Cały tydzień zaliczony!'):fin?L('Done for today!','Na dziś koniec!'):`${L('Training day','Dzień treningu')} ${s+1}`}</h2>${dayDots()}</div>${all?cat('happy'):btn('tstart',fin?L('Train more','Trenuj dalej'):nDone(s)||Object.keys(o.g.n).length?L('Continue','Dalej'):L('Start','Start'),fin?'big':'go big')}</div>
+  sheet(L('My training','Mój trening'),'',`<div class="trn">${weekRing()}<div><h2>${all?L('Week complete!','Cały tydzień zaliczony!'):fin?L('Done for today!','Na dziś koniec!'):`${L('Training day','Dzień treningu')} ${s+1}`}</h2>${dayDots()}</div>${all?cat('happy'):(fin?'<div class="stk">'+btn('sum:last',L('See my day','Zobacz mój dzień'),'go big'):'')+btn('tstart',fin?L('Train more','Trenuj dalej'):nDone(s)||Object.keys(o.g.n).length?L('Continue','Dalej'):L('Start','Start'),fin?'':'go big')+(fin?'</div>':'')}</div>
   ${all?`<p class="sub">${L('Your four training days are done. A new week starts on Monday. Anything you play now is a bonus!','Cztery dni treningu zaliczone. Nowy tydzień zaczyna się w poniedziałek. Wszystko, co teraz zagrasz, to bonus!')}</p><div class="row">${btn('page:new',L('New puzzles','Nowe zadania'),'go')}${btn('page:mocks',L('Mock exams','Egzaminy próbne'),'q')}</div>`:`<ol class="tk">${z.map((x,i)=>{const[n,m,p]=TASK[x](),d=!!o.g.d[i],c=GOAL[x],y=sub[p]&&!d?sub[p]():'',h=c&&!d?Math.min(1,Math.max((o.g.n[i]||0)/c,o.g.n[i]?(o.g.m[i]||0)/m/60:Math.min(.9,(o.g.m[i]||0)/m/60))):0;return `<li class="${d?'ok':i===k?'now':''}">${TPIC(p)}<span><b>${n}</b>${y||c&&!d?`<small>${[y,c&&!d?L(`${puzzles(c)} or ${m} min`,`${puzzles(c)} albo ${m} min`):''].filter(Boolean).join('. ')}</small>`:''}${h?`<span class="bar"><i style="width:${h*100}%"></i></span>`:''}</span><em>${d?tick:m+' min'}</em></li>`}).join('')}</ol><p class="note">${L('Each part gets its tick by itself when you finish it. Train on any four days of the week.','Każda część zaliczy się sama, gdy ją skończysz. Trenuj w dowolne cztery dni tygodnia.')}</p>`}`);
 }
 const TACT={
+  sum(k){const l=S.sum||[];S.ds=k==='last'&&l.length?l[l.length-1].w+l[l.length-1].s:k;if(!sumAt())return;go('dsum');talk([SAY.daysum()])},
   lgo(){const g=LES[S.lv].go;g?startNew(...g):go('exams')},lnum(v){if(S.view==='speed')return gtap(null,+v);const x=ln().S[S.step];if(ui.ans&&ui.ans.ok)return;if(x.kind==='num')answer(+v===x.num);else if(x.kind==='nums'){ui.got=ui.got||[];if(ui.got.includes(+v))return;if(!x.want.includes(+v))return answer(false);ui.got.push(+v);ui.ans=null;if(ui.got.length===x.want.length)return answer(true);beep(620);draw()}},
   show(){const x=ln().S[S.step];if(x.pr&&x.r===undefined){const k=x.les??S.lv,r=ln().res[k]=ln().res[k]||[];x.r=r.push(false)-1}ui.n=(ui.n||0)+1;if(x.want)ui.got=x.want.slice();ui.ans={ok:true,sh:1};if(x.pr)ln().sh=(ln().sh||0)+1;beep(660);draw()},
   review(){S.rv=due();S.back=null;S.step=0;LN=null;go('lesson')},
@@ -1519,7 +1603,7 @@ function handin(over){
   if(S.day&&c.pid===pidOf(S.day.y,ROUNDS[S.day.i])){S.day.s+=c.score;S.day.p+=p.pts;S.day.i++;c.day={...S.day};if(S.day.i===4){S.days.push({d:day(),y:S.day.y,s:S.day.s,p:S.day.p});S.day=null}}
   S.fix=c.games.filter(g=>!g.ok).map(g=>g.q).slice(0,8);
   // For training, an exam counts after 30 minutes of work, or when at least half of the puzzles are filled in
-  c.short=c.t<1800&&c.games.filter(g=>PB(g.q).cells.every(i=>g.val[i])).length*2<c.games.length;if(!c.short)did('exam');
+  c.short=c.t<1800&&c.games.filter(g=>PB(g.q).cells.every(i=>g.val[i])).length*2<c.games.length;note('x',[c.pid,c.score,p.pts,c.t,c.games.filter(g=>g.val.join('')!==PZ[g.q].g).map(g=>[keyOf(PZ[g.q]),g.ok?1:0])],examSlot()??nextDay());if(!c.short)did('exam');
   const b=S.papers[c.pid];if(!b||c.score>b.s||c.score===b.s&&c.t<b.t)S.papers[c.pid]={s:c.score,t:c.t};
   S.ex.push({d:day(),pid:c.pid,s:c.score,p:p.pts,t:c.t});if(S.ex.length>200)S.ex.shift();soon();c.games.forEach(g=>g.ok&&jot({k:keyOf(PZ[g.q]),s:null,e:1,m:0,h:0,c:1}));S.pid=c.pid;beep(523,659,784,1047);go('paper');talk([c.day&&c.day.i===4?SAY.dayend():SAY.done()]);
 }
@@ -1542,7 +1626,7 @@ function play(){
   V.innerHTML=top_(C?`${dn(P.d)}, ${pts(PZ[p.q].p)}`:gname(p),(off?'':btn('rule',L('Rule','Zasada')))+head,C?'topaper':'leave')+`<div class="table">${say(w?w[ui.wk].t:off?(fresh?L(`Ready, ${me()}?`,`Gotowe? Zaczynamy, ${me()}!`):L('Take your time.','Bez pośpiechu.')):ui.msg||(C?rule(key):L('Scan first. Tap a square, then a number.','Najpierw skanuj. Dotknij pola, a potem cyfry.')),w?'think':off?'idle':ui.mood,!C&&(w||ui.v))}<div class="stage">${off?cover:board(P,bg,o)}</div><div class="pad" ${off?'inert':''}>${pad}</div></div>`;
   ui.pop=null;
 }
-const VIEWS={today,speed,mocks,plan,progress,home,learn,new:fresh,exams,lesson,paper,play,cplay:play};
+const VIEWS={dsum,today,speed,mocks,plan,progress,home,learn,new:fresh,exams,lesson,paper,play,cplay:play};
 function draw(){VIEWS[S.view]();cue();save()}
 function go(view){hush();cueKey='';if(S.view==='play'&&view!=='play'&&S.game&&!S.game.free)S.game.run=false;if(S.con&&!(view==='cplay'||view==='paper'&&S.pid===S.con.pid))S.con.run=false;S.view=view;W.hidden=true;const m=ui.msg;ui=clean();if(view==='play')ui.msg=m||'';draw();scrollTo(0,0)}
 function begin(o){
@@ -1599,7 +1683,7 @@ function win(){
   const o=p.q!=null?S.rec[p.q]:S.best[p.key],old=o&&o.t!=null?o.t:null,rec=old!==null&&sec!==null&&sec<old,nw={st:Math.max(st,o&&o.st||0),t:sec===null?old:old===null?sec:Math.min(old,sec)};
   if(p.q!=null)S.rec[p.q]=nw;else S.best[p.key]=nw;
   jot({k:keyOf(puz(p).d),s:sec,e:p.giv.filter((v,i)=>!v&&puz(p).used[i]).length,m:p.slips,h:p.hints});
-  const fx=p.q!=null&&(S.fix||[]).includes(p.q);if(fx)S.fix=S.fix.filter(q=>q!==p.q);did('puzzle',keyOf(puz(p).d),fx);
+  const fx=p.q!=null&&(S.fix||[]).includes(p.q);if(fx)S.fix=S.fix.filter(q=>q!==p.q);{const k=keyOf(puz(p).d);note('p',[k,sec,p.slips,p.hints],(puzzlePart(k,fx)||[nextDay()])[0])}did('puzzle',keyOf(puz(p).d),fx);
   save();beep(523,659,784,1047);
   const l=p.q!=null?ofType(keyOf(PZ[p.q])):[],nx=l.find(i=>!S.rec[i]);
   dialog(`${cat('happy')}<h2 id="wt" tabindex="-1">${L(`Well done, ${me()}!`,`Brawo, ${me()}!`)}</h2><div class="stars" role="img" aria-label="${L(`${st} of 3 stars`,`${st} z 3 gwiazdek`)}">${star(1)+star(st>1)+star(st>2)}</div>${st===3?'':`<p>${L('Fewer mistakes and less help earn more stars.','Mniej błędów i pomocy to więcej gwiazdek.')}</p>`}${sec===null?'':`<p>${L('Your time','Twój czas')}: <b>${clock(sec)}</b>. ${old===null?'':rec?L('A new best!','Nowy rekord!'):L('Your best','Rekord')+': '+clock(old)+'.'}</p>`}${t.length?`<ul>${t.map(k=>`<li><span>${TRICK[k]()}</span><b>${p.proof[k]}</b></li>`).join('')}</ul>`:''}<p>${L('Which number was the hardest to find?','Którą cyfrę było najtrudniej znaleźć?')}</p><div class="row">${tbtn()?tbtn():p.need?btn('more',L('Another puzzle','Kolejne zadanie'),'go'):nx!==undefined?btn('paperq:'+nx,L('Next puzzle','Następne zadanie'),'go'):''}${btn('leave',L('Finish','Koniec'))}</div>`);
@@ -1673,7 +1757,7 @@ document.addEventListener('keydown',e=>{
 });
 /* ---------- Clocks: they run only while on screen, and pause by themselves when the page is hidden ---------- */
 setInterval(()=>{
-  if(document.hidden)return;const c=S.con,p=S.game,k=document.getElementById('ck'),w=doing();if(w&&Date.now()-touched<3e5){addTime(day(),w,1);partTime(w);if(w[0]==='l'&&S.time[day()][w]%5===0)save()}
+  if(document.hidden)return;const c=S.con,p=S.game,k=document.getElementById('ck'),w=doing();if(w&&Date.now()-touched<3e5){addTime(day(),w,1);partTime(w);const sl=slotOf(w);if(sl!==undefined){const q=recOf(sl).t;q[w]=(q[w]||0)+1}if(w[0]==='l'&&S.time[day()][w]%5===0)save()}
   if(c&&c.run&&(S.view==='paper'&&S.pid===c.pid||con())){c.t++;if(k)k.textContent=clock(lim(c));if(c.lim&&c.t>=c.lim*60)return handin(true);if(c.t%5===0)save()}
   else if(S.view==='speed'&&G&&G.on){G.t++;if(k)k.textContent=clock(G.k==='clock'?Math.max(0,60-G.t):G.t);if(G.k==='clock'&&G.t>=60)return gover()}
   else if(S.view==='play'&&p&&p.run&&!p.free&&!p.done){p.t++;if(k)k.textContent=clock(p.t);if(p.t%5===0)save()}
